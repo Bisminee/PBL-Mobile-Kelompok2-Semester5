@@ -152,7 +152,7 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                       onPressed: () => context.pop(),
                     ),
                     Text('Hasil Deteksi', style: AppTextStyles.title),
-                    const CircleIconButton(icon: Icons.ios_share),
+                    const SizedBox(width: 44, height: 44),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -277,6 +277,26 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                         onTap: () => ref
                             .read(scanSessionProvider.notifier)
                             .chooseFormality(f),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'Style',
+                  style: AppTextStyles.title.copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final st in styleValues)
+                      PillChip(
+                        label: styleLabel(st),
+                        selected: st == d.topStyle,
+                        onTap: () => ref
+                            .read(scanSessionProvider.notifier)
+                            .chooseStyle(st),
                       ),
                   ],
                 ),

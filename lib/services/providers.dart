@@ -210,15 +210,23 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
   }
 
   /// User memilih warna sendiri bila hasil ekstraksi piksel dianggap salah.
-  /// Komposisi warna asli tetap disimpan agar warna hasil deteksi tidak hilang
-  /// dari layar setelah user memilih warna lain.
-  void chooseColor(String family, String hex) {
+  /// Formalitas dan style dihitung ulang dari warna baru. Komposisi warna asli
+  /// tetap disimpan agar warna hasil deteksi tidak hilang dari layar.
+  Future<void> chooseColor(String family, String hex) async {
     final d = state.detection;
+    final engine = ref.read(engineProvider);
     if (d == null || (d.color == family && d.colorHex == hex)) return;
+    final nd = engine == null
+        ? d.copyWith(color: family, colorHex: hex)
+        : (await engine.withColor(
+            d,
+            family,
+            gender: ref.read(genderProvider),
+          )).copyWith(colorHex: hex);
     state = ScanSession(
       imagePath: state.imagePath,
       source: state.source,
-      detection: d.copyWith(color: family, colorHex: hex),
+      detection: nd,
     );
   }
 
@@ -229,6 +237,16 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       imagePath: state.imagePath,
       source: state.source,
       detection: d.copyWith(formality: formality),
+    );
+  }
+
+  void chooseStyle(String style) {
+    final d = state.detection;
+    if (d == null) return;
+    state = ScanSession(
+      imagePath: state.imagePath,
+      source: state.source,
+      detection: d.copyWith(manualStyle: style),
     );
   }
 
