@@ -43,7 +43,8 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
       }
       context.go(AppRoutes.home);
       if (toRecommendation) context.push(AppRoutes.recommendation);
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Gagal simpan ke lemari: $e\n$st');
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -61,7 +62,7 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            for (final t in slotOfType.keys)
+            for (final t in slotOfType.keys.where((t) => !isLabelModel(t)))
               ListTile(
                 title: Text(typeLabel(t)),
                 subtitle: Text(slotLabel(slotOfType[t])),
@@ -180,6 +181,13 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                             typeLabel(d.type),
                             style: AppTextStyles.display.copyWith(fontSize: 36),
                           ),
+                          if (keteranganLabel(d.type) != null)
+                            Text(
+                              keteranganLabel(d.type)!,
+                              style: AppTextStyles.bodySecondary.copyWith(
+                                fontSize: 13,
+                              ),
+                            ),
                           Text(
                             '${formalityLabel(d.formality)} · ${styleLabel(d.topStyle)}',
                             style: AppTextStyles.bodySecondary.copyWith(
@@ -200,6 +208,24 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                       ),
                   ],
                 ),
+                if (subJenisOf(d.alternatives.first.label).isNotEmpty &&
+                    !isBukanPakaian(d.type)) ...[
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final t in subJenisOf(d.alternatives.first.label))
+                        PillChip(
+                          label: typeLabel(t),
+                          selected: t == d.type,
+                          onTap: () => ref
+                              .read(scanSessionProvider.notifier)
+                              .chooseType(t),
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 16),
                 if (!d.isConfident) ...[
                   _Notice(
@@ -326,17 +352,25 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                   ColorCompositionBar(segments: segments),
                 ],
                 const SizedBox(height: 28),
-                AppButton(
-                  label: 'Simpan dan Lihat Rekomendasi',
-                  trailingIcon: Icons.arrow_forward,
-                  onPressed: () => _save(toRecommendation: true),
-                ),
-                const SizedBox(height: 12),
-                AppButton(
-                  label: 'Simpan ke Lemari',
-                  style: AppButtonStyle.outlined,
-                  onPressed: () => _save(toRecommendation: false),
-                ),
+                if (isBukanPakaian(d.type)) ...[
+                  const _Notice(
+                    'Objek ini terdeteksi bukan pakaian. Tidak bisa ditambahkan ke lemari; ambil foto pakaian atau pilih jenis lain.',
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (!isBukanPakaian(d.type)) ...[
+                  AppButton(
+                    label: 'Simpan dan Lihat Rekomendasi',
+                    trailingIcon: Icons.arrow_forward,
+                    onPressed: () => _save(toRecommendation: true),
+                  ),
+                  const SizedBox(height: 12),
+                  AppButton(
+                    label: 'Simpan ke Lemari',
+                    style: AppButtonStyle.outlined,
+                    onPressed: () => _save(toRecommendation: false),
+                  ),
+                ],
                 const SizedBox(height: 24),
               ],
             ),

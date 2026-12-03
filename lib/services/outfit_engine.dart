@@ -77,7 +77,7 @@ class Detection {
 }
 
 /// Core engine utama aplikasi Sera-Z.
-/// Berfungsi menghubungkan hasil deteksi gambar (YOLO) dengan 
+/// Berfungsi menghubungkan hasil deteksi gambar (YOLO) dengan
 /// evaluasi parameter outfit (formalitas, style, kecocokan) via SQLite.
 class OutfitEngine {
   OutfitEngine(this.classifier, this.dbh);
@@ -148,8 +148,11 @@ class OutfitEngine {
 
     final preds = classifier.predictInput(input, k: 3);
     final top = preds.first;
-    final f = await dbh.predictFormality(top.label, color.family, gender, age);
-    final s = await dbh.predictStyles(top.label, color.family, gender, age);
+    // Label model (mis. "topwear") bukan jenis di ml_formality/ml_style; pakai
+    // jenis granular pertama agar formalitas dan style tidak jatuh ke default.
+    final jenis = granularTypeOf(top.label) ?? top.label;
+    final f = await dbh.predictFormality(jenis, color.family, gender, age);
+    final s = await dbh.predictStyles(jenis, color.family, gender, age);
     return Detection(
       type: top.label,
       slot: slotOfType[top.label] ?? 'top',
@@ -170,8 +173,9 @@ class OutfitEngine {
     required String gender,
     String age = 'adult',
   }) async {
-    final f = await dbh.predictFormality(type, d.color, gender, age);
-    final s = await dbh.predictStyles(type, d.color, gender, age);
+    final jenis = granularTypeOf(type) ?? type;
+    final f = await dbh.predictFormality(jenis, d.color, gender, age);
+    final s = await dbh.predictStyles(jenis, d.color, gender, age);
     return d.copyWith(
       type: type,
       slot: slotOfType[type] ?? 'top',
@@ -188,8 +192,9 @@ class OutfitEngine {
     required String gender,
     String age = 'adult',
   }) async {
-    final f = await dbh.predictFormality(d.type, color, gender, age);
-    final s = await dbh.predictStyles(d.type, color, gender, age);
+    final jenis = granularTypeOf(d.type) ?? d.type;
+    final f = await dbh.predictFormality(jenis, color, gender, age);
+    final s = await dbh.predictStyles(jenis, color, gender, age);
     return d.copyWith(
       color: color,
       colorHex: hexOf(colorOfFamily(color)),

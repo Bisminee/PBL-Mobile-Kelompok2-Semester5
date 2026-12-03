@@ -1,5 +1,5 @@
 // YOLO11n-cls (TFLite): jenis pakaian + confidence.
-// Model : assets/models/yolo11n_cls.tflite  (input [1, 3, 224, 224] float32 NCHW, output [1, 15] softmax)
+// Model : assets/models/yolo11n_cls.tflite  (input [1, 3, 224, 224] float32 NCHW, output [1, 8] softmax)
 // Label : assets/models/labels.txt (urutan = names di model)
 import 'dart:math' as math;
 import 'dart:typed_data';

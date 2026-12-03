@@ -14,7 +14,6 @@ const Map<String, String> slotOfType = {
   'top': 'top',
   'body': 'top',
   'hoodie': 'top',
-  'sweater': 'top',
   'pants': 'bottom',
   'shorts': 'bottom',
   'skirt': 'bottom',
@@ -25,6 +24,13 @@ const Map<String, String> slotOfType = {
   'hat': 'headwear',
   'bag': 'bag',
   'accessory': 'accessory',
+  'accessories': 'accessory',
+  'other': 'accessory',
+  'topwear': 'top',
+  'bottomwear': 'bottom',
+  'one piece': 'onepiece',
+  'outerwear': 'outer',
+  'footwear': 'shoes',
 };
 
 const Map<String, String> _typeLabel = {
@@ -48,6 +54,25 @@ const Map<String, String> _typeLabel = {
   'hat': 'Topi',
   'bag': 'Tas',
   'accessory': 'Aksesori',
+  'accessories': 'Aksesori',
+  'other': 'Lainnya',
+  'topwear': 'Atasan',
+  'bottomwear': 'Bawahan',
+  'one piece': 'Terusan',
+  'outerwear': 'Luaran',
+  'footwear': 'Sepatu',
+};
+
+/// Isi tiap kelas model 8 kelas. Ditampilkan agar user tahu jenis apa saja yang termasuk di dalamnya.
+const Map<String, String> _labelKeterangan = {
+  'accessories': 'sabuk, jam tangan, topi, kacamata, perhiasan',
+  'bag': 'tas',
+  'bottomwear': 'celana, rok, legging',
+  'footwear': 'sepatu, sandal, flat shoes',
+  'one piece': 'dress, jumpsuit, romper',
+  'other': 'bukan fashion (personal care, home, dll.)',
+  'outerwear': 'jaket, blazer, mantel',
+  'topwear': 'kaos, kemeja, atasan, sweater',
 };
 
 /// Kategori yang dipakai filter lemari. Sepatu memakai kata "Sepatu" agar sama dengan filter di UI.
@@ -135,6 +160,37 @@ const Map<String, int> _formalityLevel = {
 };
 
 String typeLabel(String? type) => _typeLabel[type] ?? type ?? '-';
+
+String? keteranganLabel(String? label) => _labelKeterangan[label];
+
+/// Kelas "other" pada model berarti objek bukan pakaian, sehingga tidak boleh masuk lemari.
+bool isBukanPakaian(String? type) => type == 'other';
+
+/// Kelas model 8 kelas. Bukan nama jenis di database, jadi tidak bisa disimpan sebagai garment_type.
+bool isLabelModel(String type) => _labelKeterangan.containsKey(type);
+
+/// Jenis pakaian dari database yang bisa dipilih user untuk tiap kelas model.
+/// Hanya memuat jenis yang ada di tabel ref_garment_type agar bisa disimpan ke lemari.
+const Map<String, List<String>> _subJenisLabel = {
+  'accessories': ['accessory', 'hat'],
+  'bag': ['bag'],
+  'bottomwear': ['pants', 'skirt', 'shorts'],
+  'footwear': ['shoes'],
+  'one piece': ['dress'],
+  'outerwear': ['outwear', 'blazer'],
+  'topwear': ['t_shirt', 'shirt', 'top'],
+};
+
+List<String> subJenisOf(String? label) => _subJenisLabel[label] ?? const [];
+
+/// Jenis granular pertama untuk sebuah label model, supaya bisa disimpan ke
+/// tabel ref_garment_type (label model 8 kelas tidak ada di tabel itu).
+/// Label yang bukan kelas model dikembalikan apa adanya.
+String? granularTypeOf(String? label) {
+  if (label == null) return null;
+  final subs = _subJenisLabel[label];
+  return (subs != null && subs.isNotEmpty) ? subs.first : label;
+}
 
 String categoryOfSlot(String? slot) => _categoryOfSlot[slot] ?? 'Aksesori';
 

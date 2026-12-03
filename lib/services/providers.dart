@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/garment.dart';
+import '../models/garment_labels.dart';
 import '../models/outfit.dart';
 import '../models/saved_outfit.dart';
 import '../models/scan_source.dart';
@@ -272,11 +273,14 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
     );
 
     final style = d.topStyle;
+    // Label model 8 kelas (mis. "topwear") tidak ada di ref_garment_type;
+    // simpan memakai jenis granular pertama agar lolos foreign key.
+    final type = granularTypeOf(d.type) ?? d.type;
     final id = await ref
         .read(localDbProvider)
         .insertWardrobeItem(
           imagePath: saved.path,
-          type: d.type,
+          type: type,
           slot: d.slot,
           color: d.color,
           colorHex: d.colorHex,
@@ -287,7 +291,7 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
     final g = Garment.fromRow({
       'id': id,
       'image_path': saved.path,
-      'garment_type': d.type,
+      'garment_type': type,
       'slot': d.slot,
       'color_family': d.color,
       'color_hex': d.colorHex,
