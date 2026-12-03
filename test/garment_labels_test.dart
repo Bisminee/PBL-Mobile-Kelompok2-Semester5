@@ -24,6 +24,25 @@ void main() {
     });
   });
 
+  group('granularTypeOf', () {
+    test('label model dipetakan ke jenis granular pertama', () {
+      expect(granularTypeOf('topwear'), 't_shirt');
+      expect(granularTypeOf('bottomwear'), 'pants');
+      expect(granularTypeOf('footwear'), 'shoes');
+      expect(granularTypeOf('one piece'), 'dress');
+      expect(granularTypeOf('outerwear'), 'outwear');
+      expect(granularTypeOf('accessories'), 'accessory');
+      expect(granularTypeOf('bag'), 'bag');
+    });
+
+    test('label bukan kelas model dikembalikan apa adanya', () {
+      expect(granularTypeOf('shirt'), 'shirt');
+      expect(granularTypeOf('t_shirt'), 't_shirt');
+      expect(granularTypeOf('other'), 'other');
+      expect(granularTypeOf(null), isNull);
+    });
+  });
+
   group('formalitas', () {
     test('lowerFormality memilih level terendah', () {
       expect(lowerFormality('formal', 'semi_formal'), 'semi_formal');
