@@ -5,6 +5,7 @@ import '../models/crop_args.dart';
 import '../models/garment.dart';
 import '../models/outfit.dart';
 import '../models/scan_source.dart';
+import '../screens/admin/admin_master_data_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/signup_screen.dart';
 import '../screens/home/home_screen.dart';
@@ -23,6 +24,7 @@ import '../screens/splash/splash_screen.dart';
 import '../screens/wardrobe/clothing_detail_screen.dart';
 import '../screens/wardrobe/wardrobe_screen.dart';
 import '../widgets/layout/main_shell.dart';
+import 'admin_access.dart';
 import 'app_routes.dart';
 import '../services/auth_listenable.dart';
 
@@ -47,6 +49,9 @@ final GoRouter appRouter = GoRouter(
     if (signedIn && onAuthScreen) {
       return AppRoutes.home;
     }
+    if (location == AppRoutes.admin && !AdminAccess.canAccessCurrentUser()) {
+      return AppRoutes.home;
+    }
     return null;
   },
   routes: [
@@ -69,6 +74,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.profile,
       builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.admin,
+      builder: (context, state) => const AdminMasterDataScreen(),
     ),
     GoRoute(
       path: AppRoutes.camera,

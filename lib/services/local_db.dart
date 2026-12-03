@@ -30,8 +30,10 @@ class LocalDb {
   // Versi 4 menambah lima warna baru ke ref_color agar edit atribut bisa
   // memakai 16 keluarga warna.
   // Versi 5 memisahkan data pengguna per akun dengan owner_uid.
+  // Versi 6 menambah tabel master data (ref_garment_type, ref_color, app_meta)
+  // untuk pengelolaan Admin Master Data (E8.6).
   // Catatan: versi 1 adalah skema di assets/db/fashion_app.db.
-  static const _version = 5;
+  static const _version = 6;
 
   // Satu Future dipakai bersama: pemanggil pertama (preload engine dan WardrobeNotifier jalan
   // hampir bersamaan) tidak boleh sama-sama menyalin file asset.
@@ -52,6 +54,7 @@ class LocalDb {
       onConfigure: openOptions.onConfigure,
       onCreate: openOptions.onCreate,
       onUpgrade: openOptions.onUpgrade,
+      onOpen: openOptions.onOpen,
     );
   }
 
@@ -63,9 +66,12 @@ class LocalDb {
   @visibleForTesting
   static final OpenDatabaseOptions openOptions = OpenDatabaseOptions(
     version: _version,
-    onConfigure: (d) => d.execute('PRAGMA foreign_keys = ON'),
+    // Foreign key dimatikan saat migrasi agar tabel referensi bisa dibangun
+    // ulang tanpa melanggar relasi wardrobe_item. Diaktifkan lagi lewat onOpen.
+    onConfigure: (d) => d.execute('PRAGMA foreign_keys = OFF'),
     onCreate: (d, versi) => _buatTabelBaru(d, 0, versi),
     onUpgrade: _buatTabelBaru,
+    onOpen: (d) => d.execute('PRAGMA foreign_keys = ON'),
   );
 
   static Future<void> _buatTabelBaru(
@@ -157,6 +163,115 @@ class LocalDb {
         'CREATE INDEX IF NOT EXISTS idx_history_owner '
         'ON recommendation_history(owner_uid)',
       );
+    }
+    if (versiLama < 6) {
+      await _createMasterTables(d);
+    }
+  }
+
+  /// Membuat dan menyelaraskan tabel master data (versi 6) tanpa menghapus
+  /// data referensi yang sudah ada maupun menyentuh app_preference per akun.
+  static Future<void> _createMasterTables(Database d) async {
+    // Rename tabel referensi tidak boleh menulis ulang foreign key di tabel
+    // lain saat migrasi. Foreign key sendiri dimatikan lewat onConfigure.
+    await d.execute('PRAGMA legacy_alter_table = ON');
+    try {
+      await d.execute(
+        'CREATE TABLE IF NOT EXISTS app_meta ('
+        'key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+      );
+
+      final typeCols = await d.rawQuery(
+        'PRAGMA table_info(ref_garment_type)',
+      );
+      final hasTypeName = typeCols.any((c) => c['name'] == 'name');
+      final hasGarmentType = typeCols.any((c) => c['name'] == 'garment_type');
+      final hasSlot = typeCols.any((c) => c['name'] == 'slot');
+
+      if (typeCols.isNotEmpty && !hasTypeName) {
+        // Tabel ref_garment_type bawaan aset memakai garment_type sebagai
+        // primary key, bukan id + name. Migrasikan tanpa menghapus isinya.
+        await d.execute(
+          'ALTER TABLE ref_garment_type RENAME TO _old_ref_garment_type',
+        );
+        await d.execute(
+          'CREATE TABLE ref_garment_type ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'name TEXT NOT NULL, '
+          'garment_type TEXT UNIQUE, '
+          'slot TEXT NOT NULL)',
+        );
+        if (hasGarmentType && hasSlot) {
+          await d.execute(
+            'INSERT INTO ref_garment_type (name, garment_type, slot) '
+            'SELECT garment_type, garment_type, slot FROM _old_ref_garment_type',
+          );
+        }
+        await d.execute('DROP TABLE _old_ref_garment_type');
+      } else {
+        await d.execute(
+          'CREATE TABLE IF NOT EXISTS ref_garment_type ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'name TEXT NOT NULL, '
+          'garment_type TEXT UNIQUE, '
+          'slot TEXT NOT NULL)',
+        );
+        if (typeCols.isNotEmpty && !hasGarmentType) {
+          // Selaraskan tabel lama yang sudah memakai name tetapi belum punya
+          // kolom garment_type.
+          await d.execute(
+            'ALTER TABLE ref_garment_type ADD COLUMN garment_type TEXT',
+          );
+          await d.execute(
+            'UPDATE ref_garment_type SET garment_type = name '
+            'WHERE garment_type IS NULL',
+          );
+        }
+      }
+
+      final colorCols = await d.rawQuery('PRAGMA table_info(ref_color)');
+      if (colorCols.isEmpty) {
+        await d.execute(
+          'CREATE TABLE ref_color ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'color_family TEXT NOT NULL UNIQUE, hex TEXT)',
+        );
+      } else if (!colorCols.any((c) => c['name'] == 'id')) {
+        // Tabel ref_color bawaan aset memiliki kolom (color_family, hex) tanpa id.
+        // Migrasikan ke skema ber-id sambil mempertahankan seluruh 16 warna.
+        final hexCol = colorCols.any((c) => c['name'] == 'hex')
+            ? 'hex'
+            : (colorCols.any((c) => c['name'] == 'hex_code')
+                  ? 'hex_code'
+                  : null);
+        await d.execute(
+          'CREATE TABLE ref_color_v6 ('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+          'color_family TEXT NOT NULL UNIQUE, hex TEXT)',
+        );
+        if (hexCol != null) {
+          await d.execute(
+            'INSERT OR IGNORE INTO ref_color_v6 (color_family, hex) '
+            'SELECT color_family, $hexCol FROM ref_color',
+          );
+        } else {
+          await d.execute(
+            'INSERT OR IGNORE INTO ref_color_v6 (color_family) '
+            'SELECT color_family FROM ref_color',
+          );
+        }
+        await d.execute('DROP TABLE ref_color');
+        await d.execute('ALTER TABLE ref_color_v6 RENAME TO ref_color');
+      } else if (!colorCols.any((c) => c['name'] == 'hex')) {
+        await d.execute('ALTER TABLE ref_color ADD COLUMN hex TEXT');
+        if (colorCols.any((c) => c['name'] == 'hex_code')) {
+          await d.execute(
+            'UPDATE ref_color SET hex = hex_code WHERE hex IS NULL',
+          );
+        }
+      }
+    } finally {
+      await d.execute('PRAGMA legacy_alter_table = OFF');
     }
   }
 
@@ -610,5 +725,236 @@ class LocalDb {
       GROUP BY c.garment_type, c.color_family ORDER BY score DESC LIMIT ?''',
       [...selectedIds, slot, formality, if (filterGender) gender, age, k],
     );
+  }
+
+  // ---------- Master data / Admin (E8.6) ----------
+  // Tabel referensi ref_garment_type dan ref_color yang dikelola lewat halaman Admin.
+
+  // Penanda di tabel global app_meta bahwa master data sudah pernah diisi awal.
+  // Dipisah dari app_preference (per akun) agar tidak menimpa owner_uid.
+  static const _seedKey = 'master_seeded';
+
+  // Kode warna bawaan untuk 16 keluarga warna (termasuk cream, maroon, olive, teal, navy).
+  static const _defaultHex = <String, String>{
+    'black': '#000000',
+    'white': '#FFFFFF',
+    'gray': '#808080',
+    'grey': '#808080',
+    'beige': '#F5F5DC',
+    'cream': '#F2E3C6',
+    'brown': '#8B4513',
+    'red': '#D32F2F',
+    'maroon': '#7B1F2B',
+    'orange': '#F57C00',
+    'yellow': '#FBC02D',
+    'green': '#388E3C',
+    'olive': '#6B8E23',
+    'teal': '#00897B',
+    'blue': '#1976D2',
+    'navy': '#1A237E',
+    'purple': '#7B1FA2',
+    'pink': '#EC407A',
+  };
+
+  // Cadangan bila catalog_item kosong atau tidak terbaca.
+  // Urutan 9 kelas sama dengan urutan training model.
+  static const _fallbackTypes = <String, String>{
+    'dress': 'dress',
+    'long_pants': 'bottom',
+    'long_sleeve': 'top',
+    'outerwear': 'outer',
+    'shirt': 'top',
+    'shoes': 'shoes',
+    'shorts': 'bottom',
+    'skirt': 'bottom',
+    'tshirt': 'top',
+  };
+
+  /// Mengisi master data awal SATU KALI. Tidak menyalin ulang bila ref_garment_type
+  /// atau ref_color sudah terisi dan tidak menyentuh app_preference akun pengguna.
+  Future<void> ensureMasterSeeded() async {
+    final d = await db;
+    final done = await d.query(
+      'app_meta',
+      where: 'key = ?',
+      whereArgs: [_seedKey],
+      limit: 1,
+    );
+    if (done.isNotEmpty) return;
+
+    var types = <Map<String, dynamic>>[];
+    var colors = <Map<String, dynamic>>[];
+    try {
+      types = await d.rawQuery(
+        'SELECT DISTINCT garment_type AS name, slot FROM catalog_item '
+        'ORDER BY garment_type',
+      );
+      colors = await d.rawQuery(
+        'SELECT DISTINCT color_family FROM catalog_item ORDER BY color_family',
+      );
+    } catch (_) {
+      // lanjut ke data cadangan
+    }
+
+    final typeRows = types.isNotEmpty
+        ? [
+            for (final t in types)
+              {
+                'name': t['name'] as String,
+                'garment_type': t['name'] as String,
+                'slot': t['slot'] as String,
+              },
+          ]
+        : [
+            for (final e in _fallbackTypes.entries)
+              {
+                'name': e.key,
+                'garment_type': e.key,
+                'slot': e.value,
+              },
+          ];
+
+    final colorNames = <String>{
+      for (final c in colors) c['color_family'] as String,
+      ..._defaultHex.keys.where((k) => k != 'grey'),
+    }.toList();
+
+    await d.transaction((t) async {
+      final nType =
+          Sqflite.firstIntValue(
+            await t.rawQuery('SELECT COUNT(*) FROM ref_garment_type'),
+          ) ??
+          0;
+      if (nType == 0) {
+        for (final r in typeRows) {
+          await t.insert('ref_garment_type', r);
+        }
+      }
+      final nColor =
+          Sqflite.firstIntValue(
+            await t.rawQuery('SELECT COUNT(*) FROM ref_color'),
+          ) ??
+          0;
+      if (nColor == 0) {
+        for (final name in colorNames) {
+          await t.insert('ref_color', {
+            'color_family': name,
+            'hex': _defaultHex[name.toLowerCase()],
+          }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+      }
+      await t.insert('app_meta', {
+        'key': _seedKey,
+        'value': '1',
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
+
+  // -- Tipe pakaian (ref_garment_type) --
+
+  /// Semua tipe pakaian, urut nama.
+  Future<List<Map<String, dynamic>>> getMasterGarmentTypes() async {
+    final d = await db;
+    return d.query('ref_garment_type', orderBy: 'name ASC');
+  }
+
+  /// True bila nama tipe sudah dipakai (huruf besar/kecil diabaikan).
+  /// [exceptId] diisi saat mengubah data agar baris itu sendiri tidak dihitung.
+  Future<bool> masterGarmentTypeExists(String name, {int? exceptId}) async {
+    final d = await db;
+    final rows = await d.query(
+      'ref_garment_type',
+      columns: ['id'],
+      where: 'LOWER(name) = LOWER(?) AND id != ?',
+      whereArgs: [name.trim(), exceptId ?? -1],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  /// Menambah tipe pakaian baru (contoh: name 'shirt', slot 'top').
+  Future<int> insertMasterGarmentType(String name, String slot) async {
+    final d = await db;
+    return d.insert('ref_garment_type', {
+      'name': name,
+      'garment_type': name,
+      'slot': slot,
+    });
+  }
+
+  /// Mengubah nama dan slot tipe pakaian berdasarkan id.
+  Future<int> updateMasterGarmentType(int id, String name, String slot) async {
+    final d = await db;
+    return d.update(
+      'ref_garment_type',
+      {'name': name, 'garment_type': name, 'slot': slot},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// Menghapus tipe pakaian berdasarkan id.
+  Future<void> deleteMasterGarmentType(int id) async {
+    final d = await db;
+    await d.delete('ref_garment_type', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // -- Warna (ref_color) --
+
+  /// Semua warna, urut nama. Menyediakan key 'hex' sekaligus alias 'hex_code'
+  /// agar kompatibel dengan pembaca tabel ML maupun UI Admin.
+  Future<List<Map<String, dynamic>>> getMasterColors() async {
+    final d = await db;
+    final rows = await d.query('ref_color', orderBy: 'color_family ASC');
+    return [
+      for (final r in rows)
+        {
+          ...r,
+          'hex_code': r['hex'],
+        },
+    ];
+  }
+
+  /// True bila nama warna sudah dipakai (huruf besar/kecil diabaikan).
+  Future<bool> masterColorExists(String colorFamily, {int? exceptId}) async {
+    final d = await db;
+    final rows = await d.query(
+      'ref_color',
+      columns: ['id'],
+      where: 'LOWER(color_family) = LOWER(?) AND id != ?',
+      whereArgs: [colorFamily.trim(), exceptId ?? -1],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  /// Menambah warna baru (contoh: colorFamily 'red', hexCode '#D32F2F').
+  Future<int> insertMasterColor(String colorFamily, String? hexCode) async {
+    final d = await db;
+    return d.insert('ref_color', {
+      'color_family': colorFamily,
+      'hex': hexCode,
+    });
+  }
+
+  /// Mengubah nama dan kode hex warna berdasarkan id.
+  Future<int> updateMasterColor(
+    int id,
+    String colorFamily,
+    String? hexCode,
+  ) async {
+    final d = await db;
+    return d.update(
+      'ref_color',
+      {'color_family': colorFamily, 'hex': hexCode},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// Menghapus warna berdasarkan id.
+  Future<void> deleteMasterColor(int id) async {
+    final d = await db;
+    await d.delete('ref_color', where: 'id = ?', whereArgs: [id]);
   }
 }
