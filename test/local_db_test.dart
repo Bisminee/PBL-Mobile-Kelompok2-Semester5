@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sera_z/models/garment_labels.dart';
 import 'package:sera_z/services/local_db.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -133,6 +134,19 @@ void main() {
 
     test('formalitas di luar tiga nilai yang sah ditolak database', () async {
       expect(() => tambah(formality: 'sangat_formal'), throwsException);
+    });
+
+    test('label model ditolak foreign key, granularTypeOf lolos', () async {
+      // Label model 8 kelas (topwear, bottomwear, ...) tidak ada di
+      // ref_garment_type, jadi insert mentah harus gagal.
+      expect(() => tambah(type: 'topwear'), throwsException);
+
+      // Pemetaan ke jenis granular harus lolos dan tersimpan sebagai jenis itu.
+      await tambah(type: granularTypeOf('topwear')!);
+      expect(
+        (await dao.wardrobe(ownerUid: testUid)).single['garment_type'],
+        't_shirt',
+      );
     });
   });
 

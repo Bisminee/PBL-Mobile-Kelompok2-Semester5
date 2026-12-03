@@ -1,15 +1,8 @@
-blazer
-body
-dress
-hat
-hoodie
-longsleeve
-outwear
-pants
-polo
-shirt
-shoes
-shorts
-skirt
-t_shirt
-undershirt
+accessories
+bag
+bottomwear
+footwear
+one piece
+other
+outerwear
+topwear
