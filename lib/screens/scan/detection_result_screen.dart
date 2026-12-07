@@ -202,7 +202,9 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                               ),
                             ),
                           Text(
-                            '${formalityLabel(d.formality)} · ${styleLabel(d.topStyle)}',
+                            '${formalityLabel(d.formality)} · '
+                            '${styleLabel(d.topStyle)} · '
+                            '${occasionLabel(d.occasion)}',
                             style: AppTextStyles.bodySecondary.copyWith(
                               fontSize: 15,
                             ),
@@ -303,6 +305,26 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                         onTap: () => ref
                             .read(scanSessionProvider.notifier)
                             .chooseFormality(f),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(
+                  'Occasion',
+                  style: AppTextStyles.title.copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final o in occasionValues)
+                      PillChip(
+                        label: occasionLabel(o),
+                        selected: o == d.occasion,
+                        onTap: () => ref
+                            .read(scanSessionProvider.notifier)
+                            .chooseOccasion(o),
                       ),
                   ],
                 ),

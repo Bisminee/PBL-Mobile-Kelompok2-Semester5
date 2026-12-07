@@ -86,6 +86,48 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     }
   }
 
+  Future<void> _showMore(Outfit o) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(_saved ? Icons.bookmark : Icons.bookmark_border),
+              title: Text(_saved ? 'Outfit sudah tersimpan' : 'Simpan outfit'),
+              enabled: !_saved,
+              onTap: _saved ? null : () => Navigator.of(ctx).pop('save'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.checkroom_outlined),
+              title: Text('Lihat ${typeLabel(o.top.garmentType)}'),
+              onTap: () => Navigator.of(ctx).pop('top'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.checkroom_outlined),
+              title: Text('Lihat ${typeLabel(o.bottom.garmentType)}'),
+              onTap: () => Navigator.of(ctx).pop('bottom'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case 'save':
+        await _saveOutfit(o);
+        break;
+      case 'top':
+        context.push(AppRoutes.clothingDetail, extra: o.top);
+        break;
+      case 'bottom':
+        context.push(AppRoutes.clothingDetail, extra: o.bottom);
+        break;
+    }
+  }
+
   Future<void> _saveOutfit(Outfit o) async {
     if (_saved) return;
     final ids = _itemIds(o);
@@ -153,7 +195,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 maxWidth: 720,
                 child: NestedScrollView(
                   headerSliverBuilder: (context, _) => [
-                    SliverToBoxAdapter(child: _Header(o)),
+                    SliverToBoxAdapter(
+                      child: _Header(o, onMore: () => _showMore(o)),
+                    ),
                     const SliverPersistentHeader(
                       pinned: true,
                       delegate: _TabBarHeader(),
@@ -208,8 +252,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
 
 /// Bagian atas yang ikut tergulir: tombol kembali, foto, judul, skor, fakta.
 class _Header extends StatelessWidget {
-  const _Header(this.o);
+  const _Header(this.o, {required this.onMore});
   final Outfit o;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +271,7 @@ class _Header extends StatelessWidget {
                 icon: Icons.chevron_left,
                 onPressed: () => context.pop(),
               ),
-              const CircleIconButton(icon: Icons.more_horiz),
+              CircleIconButton(icon: Icons.more_horiz, onPressed: onMore),
             ],
           ),
           const SizedBox(height: 14),

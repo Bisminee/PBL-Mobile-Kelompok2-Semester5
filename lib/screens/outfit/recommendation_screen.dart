@@ -34,6 +34,35 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
   // null = semua formalitas.
   String? _formality;
 
+  Future<void> _showFilters() async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.filter_alt_off_outlined),
+              title: const Text('Semua formalitas'),
+              trailing: _formality == null ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(ctx).pop(''),
+            ),
+            for (final f in formalityValues)
+              ListTile(
+                leading: const Icon(Icons.filter_alt_outlined),
+                title: Text(formalityLabel(f)),
+                trailing: _formality == f ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(ctx).pop(f),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || picked == null) return;
+    setState(() => _formality = picked.isEmpty ? null : picked);
+  }
+
   List<RecommendationGroup> _visibleGroups(
     List<RecommendationGroup> groups,
     List<SavedOutfit> saved,
@@ -149,7 +178,10 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
                               context.push(AppRoutes.recommendationHistory),
                         ),
                         const SizedBox(width: 8),
-                        const CircleIconButton(icon: Icons.tune),
+                        CircleIconButton(
+                          icon: Icons.tune,
+                          onPressed: _showFilters,
+                        ),
                       ],
                     ),
                   ],

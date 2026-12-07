@@ -216,6 +216,47 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _showInfo(String title, String body) => showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: SingleChildScrollView(
+        child: Text(body, style: AppTextStyles.bodySecondary),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('Tutup'),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _showAppearance() => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.light_mode_outlined),
+            title: const Text('Terang'),
+            subtitle: const Text('Tema aktif'),
+            trailing: const Icon(Icons.check),
+            onTap: () => Navigator.of(ctx).pop(),
+          ),
+          const ListTile(
+            leading: Icon(Icons.dark_mode_outlined),
+            title: Text('Gelap'),
+            subtitle: Text('Belum tersedia di versi ini'),
+            enabled: false,
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider);
@@ -304,6 +345,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       icon: Icons.grid_view_rounded,
                       title: 'Admin Panel',
                       badge: 'ADMIN',
+                      onTap: () => _showMessage(
+                        'Admin Panel belum tersedia di versi ini.',
+                      ),
                     ),
                   ],
                 ),
@@ -325,6 +369,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       icon: Icons.contrast,
                       title: 'Appearance',
                       value: 'Terang',
+                      onTap: _showAppearance,
                     ),
                   ],
                 ),
@@ -336,14 +381,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       icon: Icons.info_outline,
                       title: 'About Sera-Z',
                       value: 'v1.0',
+                      onTap: () => _showInfo(
+                        'About Sera-Z',
+                        'Sera-Z membantu memilih outfit dari pakaian yang '
+                            'sudah kamu miliki. Klasifikasi jenis pakaian dan '
+                            'ekstraksi warna berjalan di perangkat.',
+                      ),
                     ),
                     ProfileMenuItem(
                       icon: Icons.shield_outlined,
                       title: 'Privacy Policy',
+                      onTap: () => _showInfo(
+                        'Privacy Policy',
+                        'Foto dan data lemari disimpan di perangkat. Data akun '
+                            'dipakai hanya untuk memisahkan lemari antar pengguna. '
+                            'Tidak ada foto yang dikirim ke server untuk pelatihan '
+                            'model.',
+                      ),
                     ),
                     ProfileMenuItem(
                       icon: Icons.description_outlined,
                       title: 'Terms & Conditions',
+                      onTap: () => _showInfo(
+                        'Terms & Conditions',
+                        'Sera-Z adalah prototipe tugas akademik. Hasil '
+                            'klasifikasi dan rekomendasi dapat keliru dan tetap '
+                            'perlu diperiksa pengguna sebelum dipakai.',
+                      ),
                     ),
                   ],
                 ),

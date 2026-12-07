@@ -191,5 +191,16 @@ void main() {
       expect(find.textContaining('Ganti bawahan'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('tombol more membuka aksi outfit dan item', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Simpan outfit'), findsOneWidget);
+      expect(find.text('Lihat Kaos'), findsOneWidget);
+      expect(find.text('Lihat Celana panjang'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

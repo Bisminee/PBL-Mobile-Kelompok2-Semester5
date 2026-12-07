@@ -32,8 +32,10 @@ class Detection {
     required this.alternatives,
     required this.styles,
     required this.colorShare,
+    this.occasion = 'daily',
     this.manual = false,
     this.manualStyle,
+    this.manualOccasion,
   });
 
   final String type;
@@ -46,11 +48,17 @@ class Detection {
   final List<Map<String, dynamic>> styles;
   final Map<String, double> colorShare;
 
+  /// Occasion awal dari style/formalitas model. Bisa diganti pengguna.
+  final String occasion;
+
   /// True bila user mengoreksi jenis pakaian, sehingga confidence model tidak lagi berlaku.
   final bool manual;
 
   /// Style yang dipilih user. Menggantikan style dari model dan tetap dipakai saat jenis atau warna berubah.
   final String? manualStyle;
+
+  /// Occasion yang dipilih user, dipertahankan saat jenis, warna, atau style berubah.
+  final String? manualOccasion;
 
   String? get topStyle =>
       manualStyle ?? (styles.isEmpty ? null : styles.first['style'] as String?);
@@ -68,8 +76,10 @@ class Detection {
     String? formality,
     List<Map<String, dynamic>>? styles,
     Map<String, double>? colorShare,
+    String? occasion,
     bool? manual,
     String? manualStyle,
+    String? manualOccasion,
   }) => Detection(
     type: type ?? this.type,
     slot: slot ?? this.slot,
@@ -80,8 +90,10 @@ class Detection {
     alternatives: alternatives,
     styles: styles ?? this.styles,
     colorShare: colorShare ?? this.colorShare,
+    occasion: occasion ?? this.occasion,
     manual: manual ?? this.manual,
     manualStyle: manualStyle ?? this.manualStyle,
+    manualOccasion: manualOccasion ?? this.manualOccasion,
   );
 }
 
@@ -162,6 +174,8 @@ class OutfitEngine {
     final jenis = granularTypeOf(top.label) ?? top.label;
     final f = await dbh.predictFormality(jenis, color.family, gender, age);
     final s = await dbh.predictStyles(jenis, color.family, gender, age);
+    final styles = s.take(3).toList();
+    final topStyle = styles.isEmpty ? null : styles.first['style'] as String?;
     return Detection(
       type: top.label,
       slot: slotOfType[top.label] ?? 'top',
@@ -170,8 +184,9 @@ class OutfitEngine {
       formality: f['pred'] as String,
       confidence: top.confidence,
       alternatives: preds,
-      styles: s.take(3).toList(),
+      styles: styles,
       colorShare: color.share,
+      occasion: occasionForStyle(topStyle, formality: f['pred'] as String?),
     );
   }
 
@@ -185,11 +200,18 @@ class OutfitEngine {
     final jenis = granularTypeOf(type) ?? type;
     final f = await dbh.predictFormality(jenis, d.color, gender, age);
     final s = await dbh.predictStyles(jenis, d.color, gender, age);
+    final styles = s.take(3).toList();
+    final topStyle =
+        d.manualStyle ??
+        (styles.isEmpty ? null : styles.first['style'] as String?);
     return d.copyWith(
       type: type,
       slot: slotOfType[type] ?? 'top',
       formality: f['pred'] as String,
-      styles: s.take(3).toList(),
+      styles: styles,
+      occasion:
+          d.manualOccasion ??
+          occasionForStyle(topStyle, formality: f['pred'] as String?),
       manual: true,
     );
   }
@@ -204,11 +226,18 @@ class OutfitEngine {
     final jenis = granularTypeOf(d.type) ?? d.type;
     final f = await dbh.predictFormality(jenis, color, gender, age);
     final s = await dbh.predictStyles(jenis, color, gender, age);
+    final styles = s.take(3).toList();
+    final topStyle =
+        d.manualStyle ??
+        (styles.isEmpty ? null : styles.first['style'] as String?);
     return d.copyWith(
       color: color,
       colorHex: hexOf(colorOfFamily(color)),
       formality: f['pred'] as String,
-      styles: s.take(3).toList(),
+      styles: styles,
+      occasion:
+          d.manualOccasion ??
+          occasionForStyle(topStyle, formality: f['pred'] as String?),
     );
   }
 
