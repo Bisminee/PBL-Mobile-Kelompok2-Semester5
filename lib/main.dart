@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show debugPrint, defaultTargetPlatform, kIsWeb;
@@ -10,9 +12,6 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'config/app_router.dart';
 import 'config/app_theme.dart';
 import 'services/camera_service.dart';
-import 'services/garment_classifier.dart';
-import 'services/local_db.dart';
-import 'services/outfit_engine.dart';
 import 'services/providers.dart';
 import 'services/runtime_config.dart';
 
@@ -33,15 +32,18 @@ Future<void> main() async {
     debugPrint('Firebase belum dikonfigurasi: $error');
   }
 
-  await CameraService.init();
   _enableAndroidPhotoPicker();
-  final engine = await _loadEngine();
+
+  // Frame pertama tidak menunggu kamera maupun engine ML. Keduanya dimulai
+  // setelah frame pertama agar splash bisa tampil lebih cepat.
+  final container = ProviderContainer();
   runApp(
-    ProviderScope(
-      overrides: [engineProvider.overrideWithValue(engine)],
-      child: const SeraZApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const SeraZApp()),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(CameraService.init());
+    unawaited(container.read(engineLoadProvider.future));
+  });
 }
 
 /// Memakai Android Photo Picker agar pemilih foto tampil sebagai lembar foto,
@@ -51,21 +53,6 @@ void _enableAndroidPhotoPicker() {
   final implementation = ImagePickerPlatform.instance;
   if (implementation is ImagePickerAndroid) {
     implementation.useAndroidPhotoPicker = true;
-  }
-}
-
-/// Memuat model deteksi dan tabel ML. Mengembalikan null bila gagal, supaya app tetap terbuka
-/// (mis. di web atau desktop, tempat tflite_flutter dan sqflite tidak tersedia).
-Future<OutfitEngine?> _loadEngine() async {
-  if (kIsWeb) return null;
-  try {
-    final classifier = await GarmentClassifier.load();
-    final engine = OutfitEngine(classifier, LocalDb.instance);
-    await engine.preload();
-    return engine;
-  } catch (e, st) {
-    debugPrint('Engine ML gagal dimuat: $e\n$st');
-    return null;
   }
 }
 
