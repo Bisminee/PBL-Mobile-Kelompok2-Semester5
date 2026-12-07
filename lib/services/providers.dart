@@ -2,6 +2,8 @@ import 'dart:async' show unawaited;
 import 'dart:io' show File;
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart'
+    show debugPrint, defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/garment.dart';
@@ -9,6 +11,7 @@ import '../models/garment_labels.dart';
 import '../models/outfit.dart';
 import '../models/saved_outfit.dart';
 import '../models/scan_source.dart';
+import 'garment_classifier.dart';
 import 'local_db.dart';
 import 'outfit_detail.dart';
 import 'outfit_engine.dart';
@@ -111,9 +114,30 @@ final userPreferencesProvider = FutureProvider<UserPreferences>((ref) async {
 
 final localDbProvider = Provider<LocalDb>((ref) => LocalDb.instance);
 
-/// Null bila model/database tidak bisa dimuat (web, desktop, atau aset belum terdaftar).
-/// Di-override di main.dart dengan engine yang sudah dimuat.
-final engineProvider = Provider<OutfitEngine?>((ref) => null);
+/// Memuat model dan tabel ML di background supaya frame pertama aplikasi tidak
+/// menunggu TFLite, penyalinan SQLite, dan 51 ribu baris skor pasangan.
+final engineLoadProvider = FutureProvider<OutfitEngine?>((ref) async {
+  if (kIsWeb ||
+      (defaultTargetPlatform != TargetPlatform.android &&
+          defaultTargetPlatform != TargetPlatform.iOS)) {
+    return null;
+  }
+  try {
+    final classifier = await GarmentClassifier.load();
+    final engine = OutfitEngine(classifier, ref.watch(localDbProvider));
+    await engine.preload();
+    return engine;
+  } catch (error, stack) {
+    debugPrint('Engine ML gagal dimuat: $error\n$stack');
+    return null;
+  }
+});
+
+/// Null bila engine belum selesai dimuat atau gagal dimuat. Widget yang
+/// membutuhkannya akan otomatis dibangun ulang saat [engineLoadProvider] selesai.
+final engineProvider = Provider<OutfitEngine?>((ref) {
+  return ref.watch(engineLoadProvider).value;
+});
 
 /// Gender untuk tabel prediksi: 'male' | 'female' | 'unisex'. Belum ada UI untuk mengubahnya;
 /// tambahkan pilihan di profile_screen lalu panggil ref.read(genderProvider.notifier).set(...).
@@ -169,7 +193,10 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
       state = const ScanSession(errorMessage: 'Foto tidak ditemukan.');
       return;
     }
-    final engine = ref.read(engineProvider);
+    // Tunggu engine yang sedang dimuat di background bila pengguna sudah
+    // mencapai kamera lebih cepat dari proses preload.
+    final engine =
+        ref.read(engineProvider) ?? await ref.read(engineLoadProvider.future);
     if (engine == null) {
       state = ScanSession(
         imagePath: path,
