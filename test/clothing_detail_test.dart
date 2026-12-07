@@ -40,7 +40,6 @@ void main() {
     expect(find.text('Edit Pakaian'), findsOneWidget);
     expect(find.text('Jenis pakaian'), findsOneWidget);
     expect(find.text('Warna'), findsAtLeastNWidgets(1));
-    expect(find.text('Occasion'), findsAtLeastNWidgets(1));
     expect(find.text('Simpan'), findsOneWidget);
   });
 
@@ -51,7 +50,12 @@ void main() {
     expect(_chip(tester, 'Hitam').selected, isTrue);
     expect(_chip(tester, 'Non formal').selected, isTrue);
     expect(_chip(tester, 'Casual').selected, isTrue);
-    expect(_chip(tester, 'Harian').selected, isTrue);
+
+    final labels = tester
+        .widgetList<PillChip>(find.byType(PillChip))
+        .map((chip) => chip.label)
+        .toList();
+    expect(labels.toSet().length, labels.length);
 
     await tester.tap(find.text('Polo'));
     await tester.pumpAndSettle();

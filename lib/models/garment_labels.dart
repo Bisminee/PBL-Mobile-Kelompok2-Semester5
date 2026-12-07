@@ -163,55 +163,6 @@ const Map<String, int> _colorValue = {
 /// Urutan formalitas dari paling santai ke paling resmi.
 const List<String> formalityValues = ['non_formal', 'semi_formal', 'formal'];
 
-/// Pilihan occasion yang bisa dikoreksi pengguna. Nilai disimpan dalam
-/// bahasa Inggris agar konsisten dengan kolom database dan dataset.
-const List<String> occasionValues = [
-  'daily',
-  'social',
-  'business',
-  'school',
-  'travel',
-  'sports',
-  'home',
-];
-
-const Map<String, String> _occasionLabel = {
-  'daily': 'Harian',
-  'social': 'Sosial',
-  'business': 'Kerja',
-  'school': 'Sekolah',
-  'travel': 'Perjalanan',
-  'sports': 'Olahraga',
-  'home': 'Rumah',
-};
-
-String occasionLabel(String? occasion) =>
-    occasion == null ? '-' : (_occasionLabel[occasion] ?? occasion);
-
-/// Occasion awal dari style/formalitas model. Pengguna tetap bisa
-/// menggantinya sebelum menyimpan hasil deteksi.
-String occasionForStyle(String? style, {String? formality}) {
-  switch (style) {
-    case 'sporty':
-      return 'sports';
-    case 'commuter':
-      return 'business';
-    case 'preppy':
-      return 'school';
-    case 'elegant':
-    case 'feminine':
-      return 'social';
-    case 'streetwear':
-    case 'casual':
-    case 'minimalist':
-    case 'vintage':
-      return 'daily';
-  }
-  if (formality == 'formal') return 'business';
-  if (formality == 'semi_formal') return 'social';
-  return 'daily';
-}
-
 const Map<String, int> _formalityLevel = {
   'non_formal': 1,
   'semi_formal': 2,
@@ -225,8 +176,18 @@ String? keteranganLabel(String? label) => _labelKeterangan[label];
 /// Kelas "other" pada model berarti objek bukan pakaian, sehingga tidak boleh masuk lemari.
 bool isBukanPakaian(String? type) => type == 'other';
 
-/// Kelas model 8 kelas. Bukan nama jenis di database, jadi tidak bisa disimpan sebagai garment_type.
-bool isLabelModel(String type) => _labelKeterangan.containsKey(type);
+/// Kelas model yang hanya menjadi label klasifikasi, bukan jenis granular
+/// yang bisa disimpan sebagai `garment_type`. `bag` tidak masuk daftar ini
+/// karena sekaligus merupakan jenis granular yang sah di database.
+const Set<String> _modelOnlyTypes = {
+  'accessories',
+  'bottomwear',
+  'footwear',
+  'one piece',
+  'other',
+  'outerwear',
+  'topwear',
+};
 
 /// Jenis pakaian dari database yang bisa dipilih user untuk tiap kelas model.
 /// Hanya memuat jenis yang ada di tabel ref_garment_type agar bisa disimpan ke lemari.
@@ -241,6 +202,22 @@ const Map<String, List<String>> _subJenisLabel = {
 };
 
 List<String> subJenisOf(String? label) => _subJenisLabel[label] ?? const [];
+
+/// Jenis yang bisa dipilih di form edit. Label model seperti `topwear` dan
+/// `accessories` dibuang karena bukan foreign key `ref_garment_type`; label
+/// tampilan juga dideduplikasi agar "Atasan" atau "Aksesori" tidak muncul dua kali.
+final List<String> editableGarmentTypes = _buildEditableGarmentTypes();
+
+List<String> _buildEditableGarmentTypes() {
+  final seenLabels = <String>{};
+  final types = <String>[];
+  for (final type in slotOfType.keys) {
+    if (_modelOnlyTypes.contains(type)) continue;
+    if (seenLabels.add(typeLabel(type))) types.add(type);
+  }
+  types.sort((a, b) => typeLabel(a).compareTo(typeLabel(b)));
+  return List.unmodifiable(types);
+}
 
 /// Jenis granular pertama untuk sebuah label model, supaya bisa disimpan ke
 /// tabel ref_garment_type (label model 8 kelas tidak ada di tabel itu).

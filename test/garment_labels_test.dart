@@ -41,6 +41,17 @@ void main() {
       expect(granularTypeOf('other'), 'other');
       expect(granularTypeOf(null), isNull);
     });
+
+    test('jenis editable tidak memuat label dobel', () {
+      final labels = editableGarmentTypes.map(typeLabel).toList();
+
+      expect(labels.toSet().length, labels.length);
+      expect(editableGarmentTypes, containsAll(['bag', 'accessory', 'top']));
+      expect(editableGarmentTypes, isNot(contains('topwear')));
+      expect(editableGarmentTypes, isNot(contains('accessories')));
+      expect(editableGarmentTypes, isNot(contains('footwear')));
+      expect(editableGarmentTypes, isNot(contains('outerwear')));
+    });
   });
 
   group('formalitas', () {
@@ -52,24 +63,6 @@ void main() {
 
     test('nilai tak dikenal dianggap non_formal', () {
       expect(lowerFormality(null, 'formal'), 'non_formal');
-    });
-  });
-
-  group('occasion', () {
-    test('label dan fallback occasion', () {
-      expect(occasionValues, contains('business'));
-      expect(occasionLabel('business'), 'Kerja');
-      expect(occasionLabel('tidak_ada'), 'tidak_ada');
-      expect(occasionLabel(null), '-');
-    });
-
-    test('occasion awal mengikuti style lalu formalitas', () {
-      expect(occasionForStyle('sporty'), 'sports');
-      expect(occasionForStyle('commuter'), 'business');
-      expect(occasionForStyle('elegant'), 'social');
-      expect(occasionForStyle(null, formality: 'formal'), 'business');
-      expect(occasionForStyle(null, formality: 'semi_formal'), 'social');
-      expect(occasionForStyle(null, formality: 'non_formal'), 'daily');
     });
   });
 
