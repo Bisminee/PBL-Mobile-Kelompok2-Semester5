@@ -163,6 +163,55 @@ const Map<String, int> _colorValue = {
 /// Urutan formalitas dari paling santai ke paling resmi.
 const List<String> formalityValues = ['non_formal', 'semi_formal', 'formal'];
 
+/// Pilihan occasion yang bisa dikoreksi pengguna. Nilai disimpan dalam
+/// bahasa Inggris agar konsisten dengan kolom database dan dataset.
+const List<String> occasionValues = [
+  'daily',
+  'social',
+  'business',
+  'school',
+  'travel',
+  'sports',
+  'home',
+];
+
+const Map<String, String> _occasionLabel = {
+  'daily': 'Harian',
+  'social': 'Sosial',
+  'business': 'Kerja',
+  'school': 'Sekolah',
+  'travel': 'Perjalanan',
+  'sports': 'Olahraga',
+  'home': 'Rumah',
+};
+
+String occasionLabel(String? occasion) =>
+    occasion == null ? '-' : (_occasionLabel[occasion] ?? occasion);
+
+/// Occasion awal dari style/formalitas model. Pengguna tetap bisa
+/// menggantinya sebelum menyimpan hasil deteksi.
+String occasionForStyle(String? style, {String? formality}) {
+  switch (style) {
+    case 'sporty':
+      return 'sports';
+    case 'commuter':
+      return 'business';
+    case 'preppy':
+      return 'school';
+    case 'elegant':
+    case 'feminine':
+      return 'social';
+    case 'streetwear':
+    case 'casual':
+    case 'minimalist':
+    case 'vintage':
+      return 'daily';
+  }
+  if (formality == 'formal') return 'business';
+  if (formality == 'semi_formal') return 'social';
+  return 'daily';
+}
+
 const Map<String, int> _formalityLevel = {
   'non_formal': 1,
   'semi_formal': 2,

@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sera_z/screens/profile/profile_screen.dart';
+
+Future<void> _pumpProfile(WidgetTester tester) async {
+  await tester.pumpWidget(
+    const ProviderScope(child: MaterialApp(home: ProfileScreen())),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('menu About membuka dialog informasi', (tester) async {
+    await _pumpProfile(tester);
+
+    final about = find.text('About Sera-Z');
+    await tester.scrollUntilVisible(about, 250);
+    await tester.tap(about);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Tutup'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('menu Appearance membuka pilihan tema', (tester) async {
+    await _pumpProfile(tester);
+
+    final appearance = find.text('Appearance');
+    await tester.scrollUntilVisible(appearance, 250);
+    await tester.tap(appearance);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Terang'), findsWidgets);
+    expect(find.text('Gelap'), findsOneWidget);
+    expect(find.text('Belum tersedia di versi ini'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

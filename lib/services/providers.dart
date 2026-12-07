@@ -237,7 +237,12 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     state = ScanSession(
       imagePath: state.imagePath,
       source: state.source,
-      detection: d.copyWith(formality: formality),
+      detection: d.copyWith(
+        formality: formality,
+        occasion:
+            d.manualOccasion ??
+            occasionForStyle(d.topStyle, formality: formality),
+      ),
     );
   }
 
@@ -247,7 +252,22 @@ class ScanSessionNotifier extends Notifier<ScanSession> {
     state = ScanSession(
       imagePath: state.imagePath,
       source: state.source,
-      detection: d.copyWith(manualStyle: style),
+      detection: d.copyWith(
+        manualStyle: style,
+        // Occasion mengikuti style sampai pengguna memilih occasion sendiri.
+        occasion:
+            d.manualOccasion ?? occasionForStyle(style, formality: d.formality),
+      ),
+    );
+  }
+
+  void chooseOccasion(String occasion) {
+    final d = state.detection;
+    if (d == null) return;
+    state = ScanSession(
+      imagePath: state.imagePath,
+      source: state.source,
+      detection: d.copyWith(occasion: occasion, manualOccasion: occasion),
     );
   }
 
@@ -324,6 +344,7 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
           confidence: d.confidence,
           formality: d.formality,
           style: style,
+          occasion: d.occasion,
         );
     final g = Garment.fromRow({
       'id': id,
@@ -335,6 +356,7 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
       'detection_conf': d.confidence,
       'formality': d.formality,
       'style': style,
+      'occasion': d.occasion,
       'created_at': DateTime.now()
           .toUtc()
           .toIso8601String()
@@ -366,6 +388,7 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
           colorHex: hexOf(garment.colorValue),
           formality: garment.formality ?? 'non_formal',
           style: garment.style,
+          occasion: garment.occasion ?? 'daily',
         );
     state = [
       for (final item in state)

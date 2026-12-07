@@ -55,6 +55,24 @@ void main() {
     });
   });
 
+  group('occasion', () {
+    test('label dan fallback occasion', () {
+      expect(occasionValues, contains('business'));
+      expect(occasionLabel('business'), 'Kerja');
+      expect(occasionLabel('tidak_ada'), 'tidak_ada');
+      expect(occasionLabel(null), '-');
+    });
+
+    test('occasion awal mengikuti style lalu formalitas', () {
+      expect(occasionForStyle('sporty'), 'sports');
+      expect(occasionForStyle('commuter'), 'business');
+      expect(occasionForStyle('elegant'), 'social');
+      expect(occasionForStyle(null, formality: 'formal'), 'business');
+      expect(occasionForStyle(null, formality: 'semi_formal'), 'social');
+      expect(occasionForStyle(null, formality: 'non_formal'), 'daily');
+    });
+  });
+
   group('warna', () {
     test('colorFromHex membaca #RRGGBB', () {
       expect(colorFromHex('#FF0000'), const Color(0xFFFF0000));

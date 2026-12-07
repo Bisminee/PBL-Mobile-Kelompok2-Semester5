@@ -20,6 +20,7 @@ class Garment {
     this.colorFamily,
     this.confidence,
     this.formality,
+    this.occasion,
     this.addedAt,
   });
 
@@ -45,6 +46,7 @@ class Garment {
     String? colorFamily,
     double? confidence,
     String? formality,
+    String? occasion,
     DateTime? addedAt,
   }) => Garment(
     id: id,
@@ -58,6 +60,7 @@ class Garment {
     colorFamily: colorFamily ?? this.colorFamily,
     confidence: confidence ?? this.confidence,
     formality: formality ?? this.formality,
+    occasion: occasion ?? this.occasion,
     addedAt: addedAt ?? this.addedAt,
   );
 
@@ -75,6 +78,9 @@ class Garment {
 
   /// non_formal | semi_formal | formal
   final String? formality;
+
+  /// daily | social | business | school | travel | sports | home
+  final String? occasion;
 
   final DateTime? addedAt;
 
@@ -105,6 +111,7 @@ class Garment {
       colorFamily: family,
       confidence: (m['detection_conf'] as num?)?.toDouble(),
       formality: m['formality'] as String?,
+      occasion: m['occasion'] as String?,
       // SQLite datetime('now') = UTC tanpa zona, mis. "2026-10-31 14:00:00".
       addedAt: created == null
           ? null

@@ -215,6 +215,8 @@ class _ClothingDetailScreenState extends ConsumerState<ClothingDetailScreen> {
     if (!formalityValues.contains(formality)) formality = 'non_formal';
     var style = g.style ?? 'unspecified';
     if (!styleValues.contains(style)) style = 'unspecified';
+    var occasion = g.occasion ?? 'daily';
+    if (!occasionValues.contains(occasion)) occasion = 'daily';
 
     final types = slotOfType.keys.toList()
       ..sort((a, b) => typeLabel(a).compareTo(typeLabel(b)));
@@ -288,6 +290,15 @@ class _ClothingDetailScreenState extends ConsumerState<ClothingDetailScreen> {
                         onTap: () => setSheet(() => style = s),
                       ),
                   ]),
+                  const SizedBox(height: 18),
+                  field('Occasion', [
+                    for (final o in occasionValues)
+                      PillChip(
+                        label: occasionLabel(o),
+                        selected: o == occasion,
+                        onTap: () => setSheet(() => occasion = o),
+                      ),
+                  ]),
                   const SizedBox(height: 20),
                   Row(
                     children: [
@@ -314,6 +325,7 @@ class _ClothingDetailScreenState extends ConsumerState<ClothingDetailScreen> {
                                 colorValue: color.color,
                                 formality: formality,
                                 style: style,
+                                occasion: occasion,
                               ),
                             );
                           },
@@ -409,6 +421,8 @@ class _ClothingDetailScreenState extends ConsumerState<ClothingDetailScreen> {
                 _Row('Formalitas', Text(formalityLabel(g.formality))),
                 const Divider(height: 1, color: AppColors.border),
                 _Row('Style', Text(styleLabel(g.style))),
+                const Divider(height: 1, color: AppColors.border),
+                _Row('Occasion', Text(occasionLabel(g.occasion ?? 'daily'))),
                 const Divider(height: 1, color: AppColors.border),
                 _Row(
                   'Kemiripan model',
