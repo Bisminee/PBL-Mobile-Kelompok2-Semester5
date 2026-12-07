@@ -32,7 +32,8 @@ class LocalDb {
   // Versi 5 memisahkan data pengguna per akun dengan owner_uid.
   // Versi 6 disiapkan untuk Admin Master Data (PR #36) dan tidak dipakai
   // di sini agar nomor versi tidak bertabrakan.
-  // Versi 7 menyimpan occasion hasil deteksi yang bisa dikoreksi pengguna.
+  // Versi 7 disiapkan untuk perubahan data lanjutan. Nomor versi tidak
+  // diturunkan agar perangkat yang sudah membuka v7 tidak mengalami downgrade.
   // Catatan: versi 1 adalah skema di assets/db/fashion_app.db.
   static const _version = 7;
 
@@ -161,20 +162,6 @@ class LocalDb {
         'ON recommendation_history(owner_uid)',
       );
     }
-    if (versiLama < 7) {
-      final columns = await d.rawQuery('PRAGMA table_info(wardrobe_item)');
-      final hasOccasion = columns.any((c) => c['name'] == 'occasion');
-      if (!hasOccasion) {
-        await d.execute(
-          "ALTER TABLE wardrobe_item ADD COLUMN occasion TEXT NOT NULL "
-          "DEFAULT 'daily'",
-        );
-      }
-      await d.execute(
-        "UPDATE wardrobe_item SET occasion = 'daily' "
-        "WHERE occasion IS NULL OR occasion = ''",
-      );
-    }
   }
 
   // ---------- Lookup ML (hasil model sklearn yang sudah dihitung untuk semua kombinasi) ----------
@@ -230,7 +217,6 @@ class LocalDb {
     required double confidence,
     required String formality,
     String? style,
-    String occasion = 'daily',
   }) async {
     final d = await db;
     return d.insert('wardrobe_item', {
@@ -243,7 +229,6 @@ class LocalDb {
       'detection_conf': confidence,
       'formality': formality,
       'style': style,
-      'occasion': occasion,
     });
   }
 
@@ -257,7 +242,6 @@ class LocalDb {
     required String colorHex,
     required String formality,
     String? style,
-    String occasion = 'daily',
   }) async {
     final d = await db;
     await d.update(
@@ -269,7 +253,6 @@ class LocalDb {
         'color_hex': colorHex,
         'formality': formality,
         'style': style,
-        'occasion': occasion,
       },
       where: 'id = ? AND owner_uid = ?',
       whereArgs: [id, ownerUid],

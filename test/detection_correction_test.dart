@@ -54,18 +54,5 @@ void main() {
       final d = _deteksi().copyWith(color: 'maroon', colorHex: '#7B1F2B');
       expect(d.topStyle, 'casual');
     });
-
-    test('occasion manual tetap saat jenis dan warna berubah', () {
-      final d = _deteksi()
-          .copyWith(occasion: 'business', manualOccasion: 'business')
-          .copyWith(type: 'tshirt', color: 'maroon');
-
-      expect(d.occasion, 'business');
-      expect(d.manualOccasion, 'business');
-    });
-
-    test('occasion default harian bila belum dipilih', () {
-      expect(_deteksi().occasion, 'daily');
-    });
   });
 }

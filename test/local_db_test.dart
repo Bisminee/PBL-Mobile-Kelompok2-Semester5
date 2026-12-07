@@ -36,7 +36,6 @@ void main() {
     String slot = 'top',
     String color = 'black',
     String formality = 'non_formal',
-    String occasion = 'daily',
   }) => dao.insertWardrobeItem(
     ownerUid: testUid,
     imagePath: '/foto/$type-$color.jpg',
@@ -45,7 +44,6 @@ void main() {
     color: color,
     confidence: 0.9,
     formality: formality,
-    occasion: occasion,
   );
 
   Future<bool> adaTabel(Database d, String nama) async => (await d.rawQuery(
@@ -54,12 +52,8 @@ void main() {
   )).isNotEmpty;
 
   group('migrasi', () {
-    test('v7 menambahkan occasion dan mempertahankan skema lama', () async {
-      final columns = await database.rawQuery(
-        'PRAGMA table_info(wardrobe_item)',
-      );
+    test('database memakai versi 7', () async {
       expect(await database.getVersion(), 7);
-      expect(columns.any((c) => c['name'] == 'occasion'), isTrue);
     });
   });
 
@@ -96,7 +90,6 @@ void main() {
         colorHex: '#1A237E',
         formality: 'formal',
         style: 'elegant',
-        occasion: 'business',
       );
 
       final row = (await dao.wardrobe(ownerUid: testUid)).single;
@@ -105,7 +98,6 @@ void main() {
       expect(row['color_hex'], '#1A237E');
       expect(row['formality'], 'formal');
       expect(row['style'], 'elegant');
-      expect(row['occasion'], 'business');
       expect(row['image_path'], '/foto/t_shirt-black.jpg');
     });
 

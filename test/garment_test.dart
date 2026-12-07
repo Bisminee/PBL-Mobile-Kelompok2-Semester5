@@ -15,7 +15,6 @@ void main() {
       'detection_conf': 0.98,
       'formality': 'non_formal',
       'style': 'casual',
-      'occasion': 'school',
       'created_at': '2026-10-31 14:00:00',
     });
     expect(g.id, '3');
@@ -23,7 +22,6 @@ void main() {
     expect(g.title, 'Kaos Hitam');
     expect(g.colorValue, const Color(0xFF112233));
     expect(g.confidence, 0.98);
-    expect(g.occasion, 'school');
     expect(g.addedAt!.toUtc(), DateTime.utc(2026, 10, 31, 14));
   });
 

@@ -66,7 +66,7 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            for (final t in slotOfType.keys.where((t) => !isLabelModel(t)))
+            for (final t in editableGarmentTypes)
               ListTile(
                 title: Text(typeLabel(t)),
                 subtitle: Text(slotLabel(slotOfType[t])),
@@ -202,9 +202,7 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                               ),
                             ),
                           Text(
-                            '${formalityLabel(d.formality)} · '
-                            '${styleLabel(d.topStyle)} · '
-                            '${occasionLabel(d.occasion)}',
+                            '${formalityLabel(d.formality)} · ${styleLabel(d.topStyle)}',
                             style: AppTextStyles.bodySecondary.copyWith(
                               fontSize: 15,
                             ),
@@ -305,26 +303,6 @@ class _DetectionResultScreenState extends ConsumerState<DetectionResultScreen> {
                         onTap: () => ref
                             .read(scanSessionProvider.notifier)
                             .chooseFormality(f),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  'Occasion',
-                  style: AppTextStyles.title.copyWith(fontSize: 14),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final o in occasionValues)
-                      PillChip(
-                        label: occasionLabel(o),
-                        selected: o == d.occasion,
-                        onTap: () => ref
-                            .read(scanSessionProvider.notifier)
-                            .chooseOccasion(o),
                       ),
                   ],
                 ),
