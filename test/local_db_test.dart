@@ -182,6 +182,28 @@ void main() {
       expect(hasil.last.items.length, 2);
     });
 
+    test(
+      'saveOutfit dua kali dengan item sama tidak membuat duplikat',
+      () async {
+        final atas = await tambah();
+        final bawah = await tambah(type: 'pants', slot: 'bottom');
+
+        final pertama = await dao.saveOutfit('Paduan', 'non_formal', 0.5, [
+          atas,
+          bawah,
+        ], ownerUid: testUid);
+        final kedua = await dao.saveOutfit('Paduan lagi', 'formal', 0.7, [
+          bawah,
+          atas,
+        ], ownerUid: testUid);
+
+        expect(kedua, pertama);
+        final hasil = await dao.savedOutfits(ownerUid: testUid);
+        expect(hasil, hasLength(1));
+        expect(hasil.single.name, 'Paduan');
+      },
+    );
+
     test('outfitSaved mengenali susunan sama tanpa peduli urutan', () async {
       final atas = await tambah();
       final bawah = await tambah(type: 'pants', slot: 'bottom');
