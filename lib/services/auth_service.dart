@@ -99,7 +99,14 @@ class AuthService {
     }
     await user.updateDisplayName(rapi);
     await user.reload();
-    await _userRepository.updateDisplayName(user.uid, rapi);
+    // Nama di Firebase Auth sudah berubah. Sinkron Firestore bersifat
+    // best-effort: aturan Firestore yang ketat tidak boleh membuat edit nama
+    // dianggap gagal seluruhnya.
+    try {
+      await _userRepository.updateDisplayName(user.uid, rapi);
+    } catch (error) {
+      debugPrint('Nama tersimpan di Auth, sinkron Firestore gagal: $error');
+    }
     return user;
   }
 
