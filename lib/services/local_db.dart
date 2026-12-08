@@ -285,6 +285,11 @@ class LocalDb {
   }) async {
     final d = await db;
     return d.transaction((t) async {
+      // Lapisan database juga menolak duplikat, bukan hanya tombol di UI.
+      // Dua layar atau dua tap cepat tidak boleh membuat outfit yang sama dua kali.
+      final existing = await _outfitIdForItems(t, itemIds, ownerUid);
+      if (existing != null) return existing;
+
       final id = await t.insert('outfit', {
         'owner_uid': ownerUid,
         'name': name,
@@ -298,14 +303,14 @@ class LocalDb {
     });
   }
 
-  /// True bila sudah ada outfit tersimpan dengan susunan item yang sama.
-  /// Dipakai agar tombol "Simpan Outfit" tidak membuat duplikat.
-  Future<bool> outfitSaved(
-    List<int> itemIds, {
-    required String ownerUid,
-  }) async {
-    if (itemIds.length < 2) return false;
-    final d = await db;
+  /// ID outfit milik [ownerUid] dengan susunan item yang persis sama.
+  /// Urutan item tidak penting karena dibandingkan sebagai himpunan.
+  Future<int?> _outfitIdForItems(
+    DatabaseExecutor d,
+    List<int> itemIds,
+    String ownerUid,
+  ) async {
+    if (itemIds.length < 2) return null;
     final rows = await d.rawQuery(
       'SELECT oi.outfit_id, oi.wardrobe_item_id '
       'FROM outfit_item oi JOIN outfit o ON o.id = oi.outfit_id '
@@ -319,9 +324,24 @@ class LocalDb {
           .add(r['wardrobe_item_id'] as int);
     }
     final target = itemIds.toSet();
-    return perOutfit.values.any(
-      (s) => s.length == target.length && s.containsAll(target),
-    );
+    for (final entry in perOutfit.entries) {
+      if (entry.value.length == target.length &&
+          entry.value.containsAll(target)) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
+  /// True bila sudah ada outfit tersimpan dengan susunan item yang sama.
+  /// Dipakai agar tombol "Simpan Outfit" tidak membuat duplikat.
+  Future<bool> outfitSaved(
+    List<int> itemIds, {
+    required String ownerUid,
+  }) async {
+    if (itemIds.length < 2) return false;
+    final d = await db;
+    return await _outfitIdForItems(d, itemIds, ownerUid) != null;
   }
 
   /// Mengubah nama dan formalitas outfit tersimpan tanpa mengubah itemnya.

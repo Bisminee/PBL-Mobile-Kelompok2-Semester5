@@ -57,17 +57,19 @@ class UserRepository {
   }
 
   /// Mengubah nama tampilan di `users/{uid}` dan `profiles/{uid}`.
+  /// Memakai merge agar dokumen yang belum sempat dibuat saat login tetap
+  /// bisa diperbarui tanpa menimpa field lain.
   Future<void> updateDisplayName(String uid, String displayName) async {
     final now = FieldValue.serverTimestamp();
     final batch = _firestore.batch();
-    batch.update(_firestore.collection('users').doc(uid), {
+    batch.set(_firestore.collection('users').doc(uid), {
       'display_name': displayName,
       'updated_at': now,
-    });
-    batch.update(_firestore.collection('profiles').doc(uid), {
+    }, SetOptions(merge: true));
+    batch.set(_firestore.collection('profiles').doc(uid), {
       'display_name': displayName,
       'updated_at': now,
-    });
+    }, SetOptions(merge: true));
     await batch.commit();
   }
 

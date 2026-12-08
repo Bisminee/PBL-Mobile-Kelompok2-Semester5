@@ -61,7 +61,7 @@ Future<void> showSavedOutfitActions(
       await _editOutfit(context, ref, outfit);
       break;
     case _SavedOutfitAction.delete:
-      await _deleteOutfit(context, ref, outfit);
+      await deleteSavedOutfit(context, ref, outfit);
       break;
   }
 }
@@ -175,7 +175,7 @@ Future<void> _editOutfit(
   }
 }
 
-Future<void> _deleteOutfit(
+Future<void> deleteSavedOutfit(
   BuildContext context,
   WidgetRef ref,
   SavedOutfit outfit,
@@ -203,17 +203,30 @@ Future<void> _deleteOutfit(
   if (uid == null) return;
   try {
     await ref.read(localDbProvider).deleteSavedOutfit(outfit.id, ownerUid: uid);
-    await ref.read(userPreferenceServiceProvider).refreshFromOutfits(uid);
+    try {
+      await ref.read(userPreferenceServiceProvider).refreshFromOutfits(uid);
+    } catch (_) {
+      // Preferensi turunan bukan bagian dari penghapusan inti.
+    }
     ref.invalidate(savedOutfitsProvider);
     ref.invalidate(userPreferencesProvider);
+    // Tunggu pembacaan ulang selesai supaya kartu langsung hilang tanpa
+    // menunggu aplikasi dibuka ulang.
+    await ref.read(savedOutfitsProvider.future);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Outfit dihapus.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Outfit dihapus.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   } catch (_) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Gagal menghapus outfit. Coba lagi.')),
+      const SnackBar(
+        content: Text('Gagal menghapus outfit. Coba lagi.'),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 }

@@ -34,6 +34,7 @@ class DetailScreen extends ConsumerStatefulWidget {
 
 class _DetailScreenState extends ConsumerState<DetailScreen> {
   bool _saved = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -129,11 +130,25 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
   }
 
   Future<void> _saveOutfit(Outfit o) async {
-    if (_saved) return;
+    if (_saved || _saving) return;
     final ids = _itemIds(o);
     final uid = ref.read(activeUidProvider);
     if (ids.length < 2 || uid == null) return;
+    setState(() => _saving = true);
     try {
+      final sudah = await ref
+          .read(localDbProvider)
+          .outfitSaved(ids, ownerUid: uid);
+      if (!mounted) return;
+      if (sudah) {
+        setState(() {
+          _saved = true;
+          _saving = false;
+        });
+        _showSnack('Outfit ini sudah tersimpan.');
+        return;
+      }
+
       await ref
           .read(localDbProvider)
           .saveOutfit(
@@ -144,21 +159,38 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
             ownerUid: uid,
           );
       await _catatRiwayat(o);
-      await ref.read(userPreferenceServiceProvider).refreshFromOutfits(uid);
+      try {
+        await ref.read(userPreferenceServiceProvider).refreshFromOutfits(uid);
+      } catch (error) {
+        // Preferensi turunan bersifat pelengkap; outfit sudah tersimpan.
+        debugPrint('Gagal menyegarkan preferensi setelah simpan: $error');
+      }
       ref.invalidate(savedOutfitsProvider);
       ref.invalidate(recommendationHistoryProvider);
       ref.invalidate(userPreferencesProvider);
       if (!mounted) return;
-      setState(() => _saved = true);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Outfit disimpan.')));
+      setState(() {
+        _saved = true;
+        _saving = false;
+      });
+      _showSnack('Outfit disimpan.');
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menyimpan outfit. Coba lagi.')),
-      );
+      setState(() => _saving = false);
+      _showSnack('Gagal menyimpan outfit. Coba lagi.');
     }
+  }
+
+  /// Snackbar mengambang di atas tombol Simpan agar tidak tertutup tombol.
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 90),
+      ),
+    );
   }
 
   @override
@@ -241,7 +273,11 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            _saved ? 'Tersimpan' : 'Simpan Outfit',
+            _saved
+                ? 'Tersimpan'
+                : _saving
+                ? 'Menyimpan...'
+                : 'Simpan Outfit',
             style: AppTextStyles.button.copyWith(color: Colors.white),
           ),
         ],
