@@ -10,7 +10,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/garment.dart';
+import '../models/garment_labels.dart';
 import '../models/saved_outfit.dart';
+import 'color_family.dart';
 
 class LocalDb {
   LocalDb._();
@@ -396,6 +398,25 @@ class LocalDb {
 
   // ---------- Data user ----------
 
+  /// Warna 14 kelas dari detektor dipetakan ke keluarga kanonik. `other`
+  /// memakai warna terdekat dari hex agar tidak tersimpan sebagai warna khusus.
+  static String canonicalColor(String color, String? colorHex) {
+    if (color == 'multicolor') return color;
+    return ColorFamily.byKeyOrAlias(color)?.key ??
+        nearestColorFamily(colorFromHex(colorHex)).key;
+  }
+
+  Future<String?> _modelClassOf(DatabaseExecutor d, String type) async {
+    final rows = await d.query(
+      'ref_garment_type',
+      columns: ['model_class'],
+      where: 'garment_type = ?',
+      whereArgs: [type],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['model_class'] as String?;
+  }
+
   Future<int> insertWardrobeItem({
     required String ownerUid,
     required String imagePath,
@@ -406,6 +427,9 @@ class LocalDb {
     required double confidence,
     required String formality,
     String? style,
+    String? modelClass,
+    String? classifierVersion,
+    double? colorConfidence,
   }) async {
     final d = await db;
     return d.insert('wardrobe_item', {
@@ -413,11 +437,14 @@ class LocalDb {
       'image_path': imagePath,
       'garment_type': type,
       'slot': slot,
-      'color_family': color,
+      'color_family': canonicalColor(color, colorHex),
       'color_hex': colorHex,
       'detection_conf': confidence,
       'formality': formality,
       'style': style,
+      'model_class': modelClass ?? await _modelClassOf(d, type),
+      'classifier_version': classifierVersion ?? 'unknown',
+      'color_confidence': colorConfidence,
     });
   }
 
@@ -438,10 +465,11 @@ class LocalDb {
       {
         'garment_type': type,
         'slot': slot,
-        'color_family': color,
+        'color_family': canonicalColor(color, colorHex),
         'color_hex': colorHex,
         'formality': formality,
         'style': style,
+        'model_class': await _modelClassOf(d, type),
       },
       where: 'id = ? AND owner_uid = ?',
       whereArgs: [id, ownerUid],

@@ -339,6 +339,10 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
     // Label model 8 kelas (mis. "topwear") tidak ada di ref_garment_type;
     // simpan memakai jenis granular pertama agar lolos foreign key.
     final type = granularTypeOf(d.type) ?? d.type;
+    final color = LocalDb.canonicalColor(d.color, d.colorHex);
+    final colorConfidence = d.colorShare.isEmpty
+        ? null
+        : d.colorShare.values.reduce((a, b) => a > b ? a : b);
     final id = await ref
         .read(localDbProvider)
         .insertWardrobeItem(
@@ -346,18 +350,21 @@ class WardrobeNotifier extends Notifier<List<Garment>> {
           imagePath: savedPath,
           type: type,
           slot: d.slot,
-          color: d.color,
+          color: color,
           colorHex: d.colorHex,
           confidence: d.confidence,
           formality: d.formality,
           style: style,
+          modelClass: d.manual ? null : d.type,
+          classifierVersion: d.manual ? 'manual' : 'yolo11n_cls_8',
+          colorConfidence: colorConfidence,
         );
     final g = Garment.fromRow({
       'id': id,
       'image_path': savedPath,
       'garment_type': type,
       'slot': d.slot,
-      'color_family': d.color,
+      'color_family': color,
       'color_hex': d.colorHex,
       'detection_conf': d.confidence,
       'formality': d.formality,

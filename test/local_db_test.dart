@@ -35,6 +35,7 @@ void main() {
     String type = 't_shirt',
     String slot = 'top',
     String color = 'black',
+    String? colorHex,
     String formality = 'non_formal',
   }) => dao.insertWardrobeItem(
     ownerUid: testUid,
@@ -42,6 +43,7 @@ void main() {
     type: type,
     slot: slot,
     color: color,
+    colorHex: colorHex,
     confidence: 0.9,
     formality: formality,
   );
@@ -99,6 +101,63 @@ void main() {
       expect(row['formality'], 'formal');
       expect(row['style'], 'elegant');
       expect(row['image_path'], '/foto/t_shirt-black.jpg');
+    });
+
+    test('warna detektor dipetakan ke warna kanonik saat disimpan', () async {
+      await tambah(color: 'beige', colorHex: '#D8C3A5');
+      await tambah(
+        type: 'pants',
+        slot: 'bottom',
+        color: 'other',
+        colorHex: '#9E9E9E',
+      );
+
+      final rows = await dao.wardrobe(ownerUid: testUid);
+      expect(rows.map((r) => r['color_family']), ['cream', 'gray']);
+    });
+
+    test('insert mengisi audit kelas dan versi classifier', () async {
+      final id = await dao.insertWardrobeItem(
+        ownerUid: testUid,
+        imagePath: '/foto/audit.jpg',
+        type: 't_shirt',
+        slot: 'top',
+        color: 'cream',
+        colorHex: '#F2E3C6',
+        confidence: 0.9,
+        formality: 'non_formal',
+        modelClass: 'topwear',
+        classifierVersion: 'yolo11n_cls_8',
+        colorConfidence: 0.82,
+      );
+
+      final row = (await dao.wardrobe(ownerUid: testUid)).single;
+      expect(row['id'], id);
+      expect(row['model_class'], 'topwear');
+      expect(row['classifier_version'], 'yolo11n_cls_8');
+      expect(row['color_confidence'], 0.82);
+
+      await tambah(type: 'pants', slot: 'bottom');
+      final fallback = (await dao.wardrobe(ownerUid: testUid)).last;
+      expect(fallback['model_class'], 'bottomwear');
+      expect(fallback['classifier_version'], 'unknown');
+    });
+
+    test('update jenis memperbarui model_class', () async {
+      final id = await tambah();
+      await dao.updateWardrobeItem(
+        ownerUid: testUid,
+        id: id,
+        type: 'pants',
+        slot: 'bottom',
+        color: 'black',
+        colorHex: '#1A1A1A',
+        formality: 'non_formal',
+      );
+
+      final row = (await dao.wardrobe(ownerUid: testUid)).single;
+      expect(row['garment_type'], 'pants');
+      expect(row['model_class'], 'bottomwear');
     });
 
     test('data pakaian dan outfit terpisah per owner_uid', () async {
