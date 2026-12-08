@@ -47,10 +47,11 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     }
   }
 
-  List<int> _itemIds(Outfit o) => [
-    int.tryParse(o.top.id),
-    int.tryParse(o.bottom.id),
-  ].whereType<int>().toList();
+  List<int> _itemIds(Outfit o) => o.allItems
+      .map((g) => int.tryParse(g.id))
+      .whereType<int>()
+      .toSet()
+      .toList();
 
   Future<void> _cekSudahDisimpan(Outfit o) async {
     final ids = _itemIds(o);
@@ -74,10 +75,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     try {
       await ref
           .read(localDbProvider)
-          .logRecommendation(
+          .logRecommendationItems(
             ownerUid: uid,
-            topId: ids[0],
-            bottomId: ids[1],
+            itemIds: ids,
             title: o.title,
             formality: o.formality ?? 'non_formal',
             score: o.score,
@@ -101,32 +101,25 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               enabled: !_saved,
               onTap: _saved ? null : () => Navigator.of(ctx).pop('save'),
             ),
-            ListTile(
-              leading: const Icon(Icons.checkroom_outlined),
-              title: Text('Lihat ${typeLabel(o.top.garmentType)}'),
-              onTap: () => Navigator.of(ctx).pop('top'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.checkroom_outlined),
-              title: Text('Lihat ${typeLabel(o.bottom.garmentType)}'),
-              onTap: () => Navigator.of(ctx).pop('bottom'),
-            ),
+            for (var i = 0; i < o.allItems.length; i++)
+              ListTile(
+                leading: const Icon(Icons.checkroom_outlined),
+                title: Text('Lihat ${typeLabel(o.allItems[i].garmentType)}'),
+                onTap: () => Navigator.of(ctx).pop('item:$i'),
+              ),
           ],
         ),
       ),
     );
     if (!mounted || action == null) return;
-    switch (action) {
-      case 'save':
-        await _saveOutfit(o);
-        break;
-      case 'top':
-        context.push(AppRoutes.clothingDetail, extra: o.top);
-        break;
-      case 'bottom':
-        context.push(AppRoutes.clothingDetail, extra: o.bottom);
-        break;
+    if (action.startsWith('item:')) {
+      final index = int.tryParse(action.substring(5));
+      if (index != null && index >= 0 && index < o.allItems.length) {
+        context.push(AppRoutes.clothingDetail, extra: o.allItems[index]);
+      }
+      return;
     }
+    if (action == 'save') await _saveOutfit(o);
   }
 
   Future<void> _saveOutfit(Outfit o) async {
@@ -318,13 +311,7 @@ class _Header extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: AppColors.textPrimary),
             ),
-            child: Row(
-              children: [
-                Expanded(child: _photo(o.top)),
-                const SizedBox(width: 8),
-                Expanded(child: _photo(o.bottom)),
-              ],
-            ),
+            child: _photos(o),
           ),
           const SizedBox(height: 16),
           Text('OUTFIT DARI LEMARIMU', style: AppTextStyles.mono(10)),
@@ -372,6 +359,27 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 8),
         ],
       ),
+    );
+  }
+
+  Widget _photos(Outfit o) {
+    final items = o.allItems;
+    if (items.length <= 2) {
+      return Row(
+        children: [
+          Expanded(child: _photo(items[0])),
+          const SizedBox(width: 8),
+          Expanded(child: _photo(items[1])),
+        ],
+      );
+    }
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.zero,
+      itemCount: items.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 8),
+      itemBuilder: (_, index) =>
+          SizedBox(width: 160, child: _photo(items[index])),
     );
   }
 
@@ -493,8 +501,7 @@ class _ColorTab extends StatelessWidget {
         const SizedBox(height: 22),
         Text('Warna per item', style: AppTextStyles.h3),
         const SizedBox(height: 6),
-        _ColorRow('Atasan', o.top),
-        _ColorRow('Bawahan', o.bottom),
+        for (final g in o.allItems) _ColorRow(slotLabel(g.slot), g),
         const SizedBox(height: 22),
         Text('Cara membaca', style: AppTextStyles.h3),
         const SizedBox(height: 6),
@@ -704,7 +711,7 @@ class _WardrobeTab extends ConsumerWidget {
           children: [
             Text('Items', style: AppTextStyles.h3),
             const SizedBox(width: 6),
-            Text('2', style: AppTextStyles.mono(11)),
+            Text('${o.allItems.length}', style: AppTextStyles.mono(11)),
           ],
         ),
         const SizedBox(height: 4),
@@ -713,7 +720,7 @@ class _WardrobeTab extends ConsumerWidget {
           style: AppTextStyles.label.copyWith(fontSize: 11),
         ),
         const SizedBox(height: 6),
-        for (final g in [o.top, o.bottom])
+        for (final g in o.allItems)
           _GarmentTile(g, meta: _itemMeta(g), badge: 'LEMARI'),
         const SizedBox(height: 22),
         Text('Alternatif dari lemarimu', style: AppTextStyles.h3),

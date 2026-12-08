@@ -526,7 +526,7 @@ final suggestionsProvider =
       if (engine == null) return const {};
       final gender = ref.watch(genderProvider);
       // Outfit placeholder punya id non-numerik dan tidak ada di database.
-      final items = [outfit.top, outfit.bottom]
+      final items = outfit.allItems
           .where((g) => int.tryParse(g.id) != null && g.slot != null)
           .map((g) => g.toEngineRow())
           .toList();

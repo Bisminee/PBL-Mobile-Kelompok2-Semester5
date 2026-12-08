@@ -28,14 +28,27 @@ Garment _g(
 
 final _top = _g(1, 't_shirt', 'top', 'black', style: 'casual', conf: 0.87);
 final _bottom = _g(2, 'pants', 'bottom', 'blue', formality: 'semi_formal');
+final _shoes = _g(6, 'shoes', 'shoes', 'white');
 final _wardrobe = [
   _top,
   _bottom,
   _g(3, 'shirt', 'top', 'white', formality: 'formal'),
   _g(4, 't_shirt', 'top', 'red'),
   _g(5, 'shorts', 'bottom', 'beige'),
-  _g(6, 'shoes', 'shoes', 'white'),
+  _shoes,
 ];
+
+final _multiOutfit = Outfit(
+  id: '1-2-6',
+  title: 'Hitam + Biru + Sepatu',
+  subtitle: 'Non formal',
+  top: _top,
+  bottom: _bottom,
+  items: [_top, _bottom, _shoes],
+  score: 0.8,
+  formality: 'non_formal',
+  reasons: const ['Tiga item.'],
+);
 
 final _outfit = Outfit(
   id: '1-2',
@@ -135,7 +148,7 @@ void main() {
   });
 
   group('DetailScreen', () {
-    Future<void> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester, {Outfit? outfit}) async {
       // Lebar 360 dp (HP kecil); tinggi dibuat besar agar seluruh isi tab
       // terbangun tanpa perlu menggulir.
       tester.view.physicalSize = const Size(1080, 7200);
@@ -144,7 +157,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [wardrobeProvider.overrideWith(_FakeWardrobe.new)],
-          child: MaterialApp(home: DetailScreen(outfit: _outfit)),
+          child: MaterialApp(home: DetailScreen(outfit: outfit ?? _outfit)),
         ),
       );
       await tester.pump();
@@ -189,6 +202,23 @@ void main() {
       expect(find.text('Alternatif dari lemarimu'), findsOneWidget);
       expect(find.textContaining('Ganti atasan'), findsNWidgets(2));
       expect(find.textContaining('Ganti bawahan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('outfit multi-item menampilkan seluruh item', (tester) async {
+      await pump(tester, outfit: _multiOutfit);
+
+      expect(find.text(hexOf(_shoes.colorValue)), findsOneWidget);
+
+      await tester.tap(find.text('Lemari'));
+      await tester.pumpAndSettle();
+      expect(find.text('Items'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text(_shoes.title), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.pumpAndSettle();
+      expect(find.text('Lihat Sepatu'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

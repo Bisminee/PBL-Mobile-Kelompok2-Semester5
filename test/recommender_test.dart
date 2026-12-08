@@ -150,6 +150,39 @@ void main() {
       expect(isOutfitSaved(outfit, [saved]), isTrue);
       expect(isOutfitSaved(outfit, const []), isFalse);
     });
+
+    test('outfit multi-item hanya cocok dengan susunan lengkap', () {
+      final shoes = wardrobe[4];
+      final outfit = Outfit(
+        id: '1-2-5',
+        title: 'Tiga item',
+        subtitle: 'Non formal',
+        top: wardrobe[0],
+        bottom: wardrobe[1],
+        items: [wardrobe[0], wardrobe[1], shoes],
+        score: 0.8,
+        reasons: const [],
+      );
+      final lengkap = SavedOutfit(
+        id: 2,
+        name: 'Tiga item',
+        formality: 'non_formal',
+        score: 0.8,
+        createdAt: DateTime(2026),
+        items: [wardrobe[1], shoes, wardrobe[0]],
+      );
+      final tanpaSepatu = SavedOutfit(
+        id: 3,
+        name: 'Dua item',
+        formality: 'non_formal',
+        score: 0.8,
+        createdAt: DateTime(2026),
+        items: [wardrobe[0], wardrobe[1]],
+      );
+
+      expect(isOutfitSaved(outfit, [lengkap]), isTrue);
+      expect(isOutfitSaved(outfit, [tanpaSepatu]), isFalse);
+    });
   });
 
   group('buildRuleOutfits (fallback E7.5)', () {

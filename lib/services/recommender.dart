@@ -284,7 +284,7 @@ List<RecommendationGroup> buildRuleRecommendationGroups({
 /// True bila outfit dengan susunan item yang sama sudah tersimpan. Dipakai
 /// untuk menghapus outfit dari daftar rekomendasi setelah disimpan.
 bool isOutfitSaved(Outfit outfit, Iterable<SavedOutfit> saved) {
-  final target = {outfit.top.id, outfit.bottom.id};
+  final target = outfit.allItems.map((g) => g.id).toSet();
   return saved.any((s) {
     final items = s.items.map((g) => g.id).toSet();
     return items.length == target.length && items.containsAll(target);

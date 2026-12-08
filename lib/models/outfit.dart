@@ -1,6 +1,6 @@
 import 'garment.dart';
 
-/// A recommended pairing of a top and a bottom item.
+/// Outfit dengan pasangan inti atasan-bawahan dan item tambahan opsional.
 class Outfit {
   const Outfit({
     required this.id,
