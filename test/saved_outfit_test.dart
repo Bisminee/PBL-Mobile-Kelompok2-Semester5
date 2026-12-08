@@ -36,6 +36,8 @@ void main() {
     expect(outfit.top.id, '1');
     expect(outfit.bottom.id, '2');
     expect(outfit.score, 0.84);
+    expect(outfit.items.map((g) => g.id), ['2', '1']);
+    expect(outfit.allItems.map((g) => g.id), ['2', '1']);
   });
 
   test('outfit tanpa pasangan tidak bisa dibuka sebagai detail', () {

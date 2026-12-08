@@ -47,6 +47,7 @@ class SavedOutfit {
       subtitle: formalityLabel(formality),
       top: top,
       bottom: bottom,
+      items: items,
       score: score,
       formality: formality,
       reasons: [

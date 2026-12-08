@@ -54,8 +54,8 @@ void main() {
   )).isNotEmpty;
 
   group('migrasi', () {
-    test('database memakai versi 8', () async {
-      expect(await database.getVersion(), 8);
+    test('database memakai versi 9', () async {
+      expect(await database.getVersion(), 9);
     });
   });
 
@@ -241,6 +241,31 @@ void main() {
       expect(hasil.last.items.length, 2);
     });
 
+    test('saveOutfit menyimpan slot dan posisi untuk multi-item', () async {
+      final atas = await tambah();
+      final bawah = await tambah(type: 'pants', slot: 'bottom');
+      final sepatu = await tambah(type: 'shoes', slot: 'shoes');
+
+      final id = await dao.saveOutfit('Tiga item', 'non_formal', 0.7, [
+        atas,
+        bawah,
+        sepatu,
+      ], ownerUid: testUid);
+
+      final rows = await database.query(
+        'outfit_item',
+        where: 'outfit_id = ?',
+        whereArgs: [id],
+        orderBy: 'position ASC',
+      );
+      expect(rows.map((r) => r['wardrobe_item_id']), [atas, bawah, sepatu]);
+      expect(rows.map((r) => r['slot']), ['top', 'bottom', 'shoes']);
+      expect(rows.map((r) => r['position']), [0, 1, 2]);
+
+      final saved = (await dao.savedOutfits(ownerUid: testUid)).single;
+      expect(saved.items.map((g) => g.id), ['$atas', '$bawah', '$sepatu']);
+    });
+
     test(
       'saveOutfit dua kali dengan item sama tidak membuat duplikat',
       () async {
@@ -339,6 +364,36 @@ void main() {
         expect(hasil.first.formality, 'semi_formal');
         expect(hasil.first.score, 0.7);
         expect(hasil.first.items.map((g) => g.id), ['$atas', '$bawah2']);
+      },
+    );
+
+    test(
+      'logRecommendationItems menyimpan riwayat tiga item berurutan',
+      () async {
+        final atas = await tambah();
+        final bawah = await tambah(type: 'pants', slot: 'bottom');
+        final sepatu = await tambah(type: 'shoes', slot: 'shoes');
+
+        await dao.logRecommendationItems(
+          ownerUid: testUid,
+          itemIds: [atas, bawah, sepatu],
+          title: 'Tiga item',
+          formality: 'semi_formal',
+          score: 0.7,
+        );
+
+        final history = (await dao.recommendationHistory(
+          ownerUid: testUid,
+        )).single;
+        expect(history.items.map((g) => g.id), ['$atas', '$bawah', '$sepatu']);
+
+        final child = await database.query(
+          'recommendation_history_item',
+          orderBy: 'position ASC',
+        );
+        expect(child.map((r) => r['wardrobe_item_id']), [atas, bawah, sepatu]);
+        expect(child.map((r) => r['slot']), ['top', 'bottom', 'shoes']);
+        expect(child.map((r) => r['position']), [0, 1, 2]);
       },
     );
 
@@ -504,7 +559,25 @@ void main() {
     test('database asset baru langsung punya tabel baru', () async {
       expect(await adaTabel(database, 'app_preference'), isTrue);
       expect(await adaTabel(database, 'recommendation_history'), isTrue);
+      expect(await adaTabel(database, 'recommendation_history_item'), isTrue);
       expect(await adaTabel(database, 'ref_model_class'), isTrue);
+    });
+
+    test('v9 menambah metadata outfit dan riwayat item', () async {
+      final outfitColumns = await database.rawQuery(
+        'PRAGMA table_info(outfit_item)',
+      );
+      expect(
+        outfitColumns.map((c) => c['name']),
+        containsAll(['slot', 'position']),
+      );
+      final historyColumns = await database.rawQuery(
+        'PRAGMA table_info(recommendation_history_item)',
+      );
+      expect(
+        historyColumns.map((c) => c['name']),
+        containsAll(['history_id', 'wardrobe_item_id', 'slot', 'position']),
+      );
     });
 
     test('v8 mengisi referensi 8 kelas dan 17 warna aktif', () async {
@@ -599,7 +672,7 @@ void main() {
       expect(rows.map((r) => r['color_family']), ['cream', 'gray']);
       expect(rows.map((r) => r['model_class']), ['topwear', 'bottomwear']);
       expect(rows.every((r) => r['classifier_version'] == 'legacy'), isTrue);
-      expect(await baru.getVersion(), 8);
+      expect(await baru.getVersion(), 9);
       expect(await baru.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     });
 

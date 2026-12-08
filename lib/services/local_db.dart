@@ -36,9 +36,11 @@ class LocalDb {
   // diturunkan agar perangkat yang sudah membuka v7 tidak mengalami downgrade.
   // Versi 8 menambahkan referensi 8 kelas model dan pemetaan 16 warna ke
   // 14 warna tabel ML lama. Alias beige/other tetap disimpan agar FK aman.
+  // Versi 9 menyiapkan outfit dan riwayat multi-item tanpa menghapus kolom
+  // top/bottom lama yang masih dipakai UI.
   // Admin dikelola di website terpisah, bukan di database aplikasi.
   // Catatan: versi 1 adalah skema di assets/db/fashion_app.db.
-  static const _version = 8;
+  static const _version = 9;
 
   // Satu Future dipakai bersama: pemanggil pertama (preload engine dan WardrobeNotifier jalan
   // hampir bersamaan) tidak boleh sama-sama menyalin file asset.
@@ -348,6 +350,68 @@ class LocalDb {
         'WHERE classifier_version IS NULL',
       );
     }
+    if (versiLama < 9) {
+      // outfit_item tetap memakai primary key lama; slot/position hanya
+      // metadata tambahan agar susunan outfit bisa lebih dari dua item.
+      final outfitColumns = await d.rawQuery('PRAGMA table_info(outfit_item)');
+      if (!outfitColumns.any((c) => c['name'] == 'slot')) {
+        await d.execute('ALTER TABLE outfit_item ADD COLUMN slot TEXT');
+      }
+      if (!outfitColumns.any((c) => c['name'] == 'position')) {
+        await d.execute(
+          'ALTER TABLE outfit_item '
+          'ADD COLUMN position INTEGER NOT NULL DEFAULT 0',
+        );
+      }
+      await d.execute(
+        'UPDATE outfit_item SET slot = ('
+        'SELECT w.slot FROM wardrobe_item w '
+        'WHERE w.id = outfit_item.wardrobe_item_id) '
+        'WHERE slot IS NULL',
+      );
+      await d.execute(
+        'UPDATE outfit_item SET position = ('
+        'SELECT COUNT(*) FROM outfit_item oi2 '
+        'WHERE oi2.outfit_id = outfit_item.outfit_id '
+        'AND oi2.rowid < outfit_item.rowid)',
+      );
+      await d.execute(
+        'CREATE INDEX IF NOT EXISTS idx_outfit_item_position '
+        'ON outfit_item(outfit_id, position)',
+      );
+
+      // Riwayat lama tetap punya top_item_id/bottom_item_id untuk kompatibilitas.
+      // Tabel anak menyimpan seluruh item, termasuk item tambahan di masa depan.
+      await d.execute(
+        'CREATE TABLE IF NOT EXISTS recommendation_history_item ('
+        'history_id INTEGER NOT NULL '
+        'REFERENCES recommendation_history(id) ON DELETE CASCADE, '
+        'wardrobe_item_id INTEGER NOT NULL '
+        'REFERENCES wardrobe_item(id) ON DELETE CASCADE, '
+        'slot TEXT NOT NULL, '
+        'position INTEGER NOT NULL, '
+        'PRIMARY KEY (history_id, wardrobe_item_id), '
+        'UNIQUE (history_id, position))',
+      );
+      await d.execute(
+        'CREATE INDEX IF NOT EXISTS idx_history_item_history '
+        'ON recommendation_history_item(history_id, position)',
+      );
+      await d.execute(
+        'INSERT OR IGNORE INTO recommendation_history_item '
+        '(history_id, wardrobe_item_id, slot, position) '
+        'SELECT h.id, h.top_item_id, w.slot, 0 '
+        'FROM recommendation_history h '
+        'JOIN wardrobe_item w ON w.id = h.top_item_id',
+      );
+      await d.execute(
+        'INSERT OR IGNORE INTO recommendation_history_item '
+        '(history_id, wardrobe_item_id, slot, position) '
+        'SELECT h.id, h.bottom_item_id, w.slot, 1 '
+        'FROM recommendation_history h '
+        'JOIN wardrobe_item w ON w.id = h.bottom_item_id',
+      );
+    }
   }
 
   // ---------- Lookup ML (hasil model sklearn yang sudah dihitung untuk semua kombinasi) ----------
@@ -513,8 +577,22 @@ class LocalDb {
         'target_formality': formality,
         'match_score': score,
       });
-      for (final w in itemIds) {
-        await t.insert('outfit_item', {'outfit_id': id, 'wardrobe_item_id': w});
+      final slotRows = await t.query(
+        'wardrobe_item',
+        columns: ['id', 'slot'],
+        where: 'id IN (${List.filled(itemIds.length, '?').join(',')})',
+        whereArgs: itemIds,
+      );
+      final slots = {
+        for (final row in slotRows) row['id'] as int: row['slot'] as String?,
+      };
+      for (var i = 0; i < itemIds.length; i++) {
+        await t.insert('outfit_item', {
+          'outfit_id': id,
+          'wardrobe_item_id': itemIds[i],
+          'slot': slots[itemIds[i]],
+          'position': i,
+        });
       }
       return id;
     });
@@ -610,11 +688,11 @@ class LocalDb {
     if (outfits.isEmpty) return <SavedOutfit>[];
 
     final rows = await d.rawQuery(
-      'SELECT oi.outfit_id, w.* FROM outfit_item oi '
+      'SELECT oi.outfit_id, oi.position, w.* FROM outfit_item oi '
       'JOIN outfit o ON o.id = oi.outfit_id '
       'JOIN wardrobe_item w ON w.id = oi.wardrobe_item_id '
       'WHERE o.owner_uid = ? '
-      'ORDER BY oi.outfit_id DESC',
+      'ORDER BY oi.outfit_id DESC, oi.position ASC',
       [ownerUid],
     );
     final itemsPerOutfit = <int, List<Garment>>{};
@@ -642,8 +720,8 @@ class LocalDb {
 
   // ---------- Riwayat rekomendasi ----------
 
-  /// Mencatat bahwa pengguna melihat rekomendasi atasan + bawahan ini.
-  /// Pasangan yang sama tidak digandakan; catatan lama diganti yang terbaru.
+  /// Mencatat rekomendasi lama dua item. Dipertahankan agar pemanggil lama
+  /// tetap kompatibel; implementasi baru mendukung daftar item.
   Future<void> logRecommendation({
     required String ownerUid,
     required int topId,
@@ -651,16 +729,55 @@ class LocalDb {
     required String title,
     required String formality,
     required double score,
+  }) => logRecommendationItems(
+    ownerUid: ownerUid,
+    itemIds: [topId, bottomId],
+    title: title,
+    formality: formality,
+    score: score,
+  );
+
+  /// Mencatat satu riwayat rekomendasi multi-item. Dua item pertama tetap
+  /// disimpan ke kolom lama top/bottom agar database dan UI versi lama aman.
+  Future<void> logRecommendationItems({
+    required String ownerUid,
+    required List<int> itemIds,
+    required String title,
+    required String formality,
+    required double score,
   }) async {
+    if (itemIds.length < 2) return;
     final d = await db;
-    await d.insert('recommendation_history', {
-      'owner_uid': ownerUid,
-      'top_item_id': topId,
-      'bottom_item_id': bottomId,
-      'title': title,
-      'target_formality': formality,
-      'match_score': score,
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    await d.transaction((t) async {
+      final historyId = await t.insert('recommendation_history', {
+        'owner_uid': ownerUid,
+        'top_item_id': itemIds[0],
+        'bottom_item_id': itemIds[1],
+        'title': title,
+        'target_formality': formality,
+        'match_score': score,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      for (var i = 0; i < itemIds.length; i++) {
+        final item = await t.query(
+          'wardrobe_item',
+          columns: ['slot'],
+          where: 'id = ? AND owner_uid = ?',
+          whereArgs: [itemIds[i], ownerUid],
+          limit: 1,
+        );
+        if (item.isEmpty) continue;
+        await t.insert(
+          'recommendation_history_item',
+          {
+            'history_id': historyId,
+            'wardrobe_item_id': itemIds[i],
+            'slot': item.first['slot'] as String,
+            'position': i,
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+      }
+    });
   }
 
   /// Riwayat rekomendasi, terbaru lebih dulu. Item yang sudah dihapus dari
@@ -679,19 +796,40 @@ class LocalDb {
     );
     if (rows.isEmpty) return <SavedOutfit>[];
 
-    final ids = {
+    final historyIds = [for (final r in rows) r['id'] as int];
+    final placeholders = List.filled(historyIds.length, '?').join(',');
+    final itemRows = await d.rawQuery(
+      'SELECT hi.history_id, hi.position, w.* '
+      'FROM recommendation_history_item hi '
+      'JOIN wardrobe_item w ON w.id = hi.wardrobe_item_id '
+      'WHERE hi.history_id IN ($placeholders) '
+      'ORDER BY hi.history_id DESC, hi.position ASC',
+      historyIds,
+    );
+    final itemsPerHistory = <int, List<Garment>>{};
+    for (final row in itemRows) {
+      final historyId = row['history_id'] as int;
+      itemsPerHistory
+          .putIfAbsent(historyId, () => <Garment>[])
+          .add(Garment.fromRow(row));
+    }
+
+    // Fallback untuk database lama yang belum memiliki baris anak.
+    final fallbackIds = <int>{
       for (final r in rows) ...[
         r['top_item_id'] as int,
         r['bottom_item_id'] as int,
       ],
     }.toList();
-    final items = await d.query(
+    final fallbackRows = await d.query(
       'wardrobe_item',
       where:
-          'owner_uid = ? AND id IN (${List.filled(ids.length, '?').join(',')})',
-      whereArgs: [ownerUid, ...ids],
+          'owner_uid = ? AND id IN (${List.filled(fallbackIds.length, '?').join(',')})',
+      whereArgs: [ownerUid, ...fallbackIds],
     );
-    final byId = {for (final r in items) r['id'] as int: Garment.fromRow(r)};
+    final fallbackById = {
+      for (final row in fallbackRows) row['id'] as int: Garment.fromRow(row),
+    };
 
     return [
       for (final r in rows)
@@ -703,10 +841,12 @@ class LocalDb {
           createdAt:
               DateTime.tryParse((r['created_at'] as String?) ?? '') ??
               DateTime.now(),
-          items: [
-            byId[r['top_item_id']],
-            byId[r['bottom_item_id']],
-          ].whereType<Garment>().toList(),
+          items:
+              itemsPerHistory[r['id'] as int] ??
+              [
+                fallbackById[r['top_item_id']],
+                fallbackById[r['bottom_item_id']],
+              ].whereType<Garment>().toList(),
         ),
     ];
   }

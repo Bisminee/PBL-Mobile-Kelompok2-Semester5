@@ -11,6 +11,7 @@ class Outfit {
     required this.score,
     required this.reasons,
     this.formality,
+    this.items = const <Garment>[],
   });
 
   final String id;
@@ -18,6 +19,12 @@ class Outfit {
   final String subtitle;
   final Garment top;
   final Garment bottom;
+
+  /// Item tambahan di luar atasan/bawahan. Kosong untuk outfit rekomendasi
+  /// lama; diisi saat membuka outfit tersimpan multi-item.
+  final List<Garment> items;
+
+  List<Garment> get allItems => items.isEmpty ? <Garment>[top, bottom] : items;
 
   /// 0..1. Untuk outfit dari model, ini persentil skor pasangan di antara semua kombinasi
   /// atasan-bawahan, bukan probabilitas bahwa outfit ini "benar".
