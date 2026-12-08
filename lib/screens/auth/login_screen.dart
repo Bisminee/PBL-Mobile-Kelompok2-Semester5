@@ -103,15 +103,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// Masuk sebagai tamu untuk build uji tanpa Firebase.
   /// Tidak menulis apa pun ke cloud; hanya membuka kunci rute aplikasi.
-  void _continueWithoutLogin() {
+  Future<void> _continueWithoutLogin() async {
+    var name = 'Mode Uji';
+    try {
+      name =
+          await ref
+              .read(localDbProvider)
+              .preference('display_name', ownerUid: 'mode-uji') ??
+          name;
+    } catch (_) {
+      // Database belum siap: pakai nama bawaan.
+    }
     authListenable.debugSignIn();
     ref
         .read(authProvider.notifier)
-        .setUser(
-          const AppUser(uid: 'mode-uji', name: 'Mode Uji', email: 'tanpa-akun'),
-        );
+        .setUser(AppUser(uid: 'mode-uji', name: name, email: 'tanpa-akun'));
     // Pindah eksplisit; jangan hanya bergantung pada redirect router.
-    context.go(AppRoutes.home);
+    if (mounted) context.go(AppRoutes.home);
   }
 
   String _pesanError(FirebaseAuthException error) {

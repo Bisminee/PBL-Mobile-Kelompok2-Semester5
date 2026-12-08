@@ -70,16 +70,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   /// Dialog ubah nama tampilan. Menulis ke Firebase Auth dan `profiles/{uid}`.
   Future<void> _editName(AppUser? user) async {
-    final controller = TextEditingController(text: user?.name ?? '');
+    var namaBaru = user?.name ?? '';
     final nama = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Edit Profil'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: namaBaru,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(labelText: 'Nama tampilan'),
+          onChanged: (value) => namaBaru = value,
         ),
         actions: [
           TextButton(
@@ -87,18 +88,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: const Text('Batal'),
           ),
           TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
+            onPressed: () => Navigator.pop(dialogContext, namaBaru.trim()),
             child: const Text('Simpan'),
           ),
         ],
       ),
     );
-    controller.dispose();
 
     if (nama == null || nama.isEmpty || nama == user?.name) return;
     final rapi = normalizeDisplayName(nama);
     if (rapi == null || rapi == user?.name) return;
+
+    // Mode uji tidak punya sesi Firebase. Simpan nama lokal agar tidak
+    // memanggil FirebaseAuth.instance dan memicu error/core-no-app.
+    if (user?.uid == 'mode-uji') {
+      setState(() => _busy = true);
+      try {
+        await ref
+            .read(localDbProvider)
+            .setPreference('display_name', rapi, ownerUid: user!.uid!);
+        ref
+            .read(authProvider.notifier)
+            .setUser(
+              AppUser(
+                uid: user.uid,
+                name: rapi,
+                email: user.email,
+                photoUrl: user.photoUrl,
+              ),
+            );
+        _showMessage('Nama berhasil diubah.');
+      } catch (error) {
+        _showMessage('Gagal mengubah nama. Coba lagi.');
+        debugPrint('Edit nama mode uji gagal: $error');
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
+      return;
+    }
+
     setState(() => _busy = true);
     try {
       final terbaru = await _authService.updateDisplayName(rapi);
