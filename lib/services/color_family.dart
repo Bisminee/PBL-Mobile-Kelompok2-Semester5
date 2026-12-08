@@ -1,7 +1,8 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'dart:ui' show Color;
 
 import 'color_harmony.dart';
+import 'color_palette.dart';
 
 /// Tingkat kecerahan keluarga warna.
 enum ColorTone { light, medium, dark }
@@ -42,6 +43,12 @@ enum ColorFamily {
   String get hexCode =>
       '#${(hex & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
+  /// Nama tampilan bahasa Indonesia pada palet 14 warna UI.
+  String get paletteName => paletteNameForFamily(key);
+
+  /// Label 14 warna untuk query tabel ML/SQLite (`ml_pair_score`, `ml_style`, `ml_formality`).
+  String get databaseFamily => databaseFamilyForColor(key);
+
   /// Nama keluarga berdasarkan kode, mis. `navy`.
   static ColorFamily? byKey(String key) {
     for (final family in ColorFamily.values) {
@@ -50,14 +57,9 @@ enum ColorFamily {
     return null;
   }
 
-  /// Kode lama tetap bisa dipilih setelah migrasi 16 warna.
+  /// Kode lama dan alias (mis. `beige`, `grey`, `sage`, `denim`) tetap dapat dipetakan.
   static ColorFamily? byKeyOrAlias(String key) =>
-      byKey(key) ??
-      switch (key) {
-        'beige' => cream,
-        'grey' => gray,
-        _ => null,
-      };
+      byKey(key) ?? byKey(canonicalColorKey(key));
 }
 
 /// Keluarga warna terdekat dari sebuah warna gambar.
