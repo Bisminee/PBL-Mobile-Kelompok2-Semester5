@@ -30,10 +30,9 @@ class LocalDb {
   // Versi 4 menambah lima warna baru ke ref_color agar edit atribut bisa
   // memakai 16 keluarga warna.
   // Versi 5 memisahkan data pengguna per akun dengan owner_uid.
-  // Versi 6 disiapkan untuk Admin Master Data (PR #36) dan tidak dipakai
-  // di sini agar nomor versi tidak bertabrakan.
-  // Versi 7 disiapkan untuk perubahan data lanjutan. Nomor versi tidak
+  // Versi 6 dan 7 disiapkan untuk perubahan data lanjutan. Nomor versi tidak
   // diturunkan agar perangkat yang sudah membuka v7 tidak mengalami downgrade.
+  // Admin dikelola di website terpisah, bukan di database aplikasi.
   // Catatan: versi 1 adalah skema di assets/db/fashion_app.db.
   static const _version = 7;
 

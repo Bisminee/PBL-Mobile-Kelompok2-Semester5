@@ -341,14 +341,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         'Akun ini memakai login Google, jadi kata sandi diatur di akun Google.',
                       ),
                     ),
-                    ProfileMenuItem(
-                      icon: Icons.grid_view_rounded,
-                      title: 'Admin Panel',
-                      badge: 'ADMIN',
-                      onTap: () => _showMessage(
-                        'Admin Panel belum tersedia di versi ini.',
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 22),
