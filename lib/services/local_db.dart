@@ -32,9 +32,11 @@ class LocalDb {
   // Versi 5 memisahkan data pengguna per akun dengan owner_uid.
   // Versi 6 dan 7 disiapkan untuk perubahan data lanjutan. Nomor versi tidak
   // diturunkan agar perangkat yang sudah membuka v7 tidak mengalami downgrade.
+  // Versi 8 menambahkan referensi 8 kelas model dan pemetaan 16 warna ke
+  // 14 warna tabel ML lama. Alias beige/other tetap disimpan agar FK aman.
   // Admin dikelola di website terpisah, bukan di database aplikasi.
   // Catatan: versi 1 adalah skema di assets/db/fashion_app.db.
-  static const _version = 7;
+  static const _version = 8;
 
   // Satu Future dipakai bersama: pemanggil pertama (preload engine dan WardrobeNotifier jalan
   // hampir bersamaan) tidak boleh sama-sama menyalin file asset.
@@ -161,6 +163,189 @@ class LocalDb {
         'ON recommendation_history(owner_uid)',
       );
     }
+    if (versiLama < 8) {
+      // Tabel referensi baru tidak menyentuh tabel ML. Warna kanonik dipetakan
+      // ke 14 warna ML lewat ml_family sampai tabel ML 16 warna siap.
+      await d.execute(
+        'CREATE TABLE IF NOT EXISTS ref_model_class ('
+        'model_class TEXT PRIMARY KEY, '
+        'label TEXT NOT NULL, '
+        'is_garment INTEGER NOT NULL DEFAULT 1)',
+      );
+      const modelClasses = <String, (String, int)>{
+        'accessories': ('Aksesori', 1),
+        'bag': ('Tas', 1),
+        'bottomwear': ('Bawahan', 1),
+        'footwear': ('Sepatu', 1),
+        'one piece': ('Terusan', 1),
+        'other': ('Lainnya', 0),
+        'outerwear': ('Luaran', 1),
+        'topwear': ('Atasan', 1),
+      };
+      for (final entry in modelClasses.entries) {
+        await d.insert('ref_model_class', {
+          'model_class': entry.key,
+          'label': entry.value.$1,
+          'is_garment': entry.value.$2,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+
+      final colorColumns = await d.rawQuery('PRAGMA table_info(ref_color)');
+      if (!colorColumns.any((c) => c['name'] == 'ml_family')) {
+        await d.execute('ALTER TABLE ref_color ADD COLUMN ml_family TEXT');
+      }
+      if (!colorColumns.any((c) => c['name'] == 'is_active')) {
+        await d.execute(
+          'ALTER TABLE ref_color '
+          'ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1',
+        );
+      }
+      const canonicalColors = <String, (String, String)>{
+        'black': ('#1A1A1A', 'black'),
+        'white': ('#F5F5F5', 'white'),
+        'gray': ('#808080', 'gray'),
+        'cream': ('#F2E3C6', 'beige'),
+        'brown': ('#6B4423', 'brown'),
+        'red': ('#C62828', 'red'),
+        'maroon': ('#7B1F2B', 'red'),
+        'pink': ('#E8A0BF', 'pink'),
+        'orange': ('#E67E22', 'orange'),
+        'yellow': ('#E6C229', 'yellow'),
+        'green': ('#3E7C4F', 'green'),
+        'olive': ('#6B8E23', 'green'),
+        'teal': ('#00897B', 'blue'),
+        'blue': ('#2F5D9E', 'blue'),
+        'navy': ('#1A237E', 'blue'),
+        'purple': ('#6A1B9A', 'purple'),
+        'multicolor': ('#9E9E9E', 'multicolor'),
+      };
+      for (final entry in canonicalColors.entries) {
+        await d.insert('ref_color', {
+          'color_family': entry.key,
+          'hex': entry.value.$1,
+          'ml_family': entry.value.$2,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+      // Hanya 16 warna kanonik + multicolor yang aktif. Alias lama tetap ada
+      // agar baris wardrobe lama dan foreign key tidak rusak.
+      await d.execute('UPDATE ref_color SET is_active = 0');
+      for (final entry in canonicalColors.entries) {
+        await d.update(
+          'ref_color',
+          {'ml_family': entry.value.$2, 'is_active': 1},
+          where: 'color_family = ?',
+          whereArgs: [entry.key],
+        );
+      }
+      await d.update(
+        'ref_color',
+        {'ml_family': 'beige', 'is_active': 0},
+        where: 'color_family = ?',
+        whereArgs: ['beige'],
+      );
+      await d.update(
+        'ref_color',
+        {'ml_family': 'other', 'is_active': 0},
+        where: 'color_family = ?',
+        whereArgs: ['other'],
+      );
+      await d.execute(
+        "UPDATE ref_color SET ml_family = color_family "
+        "WHERE ml_family IS NULL OR ml_family = ''",
+      );
+
+      // Data lama memakai nama warna 14 kelas. Pindahkan ke warna kanonik
+      // terdekat sebelum query ML memakai ml_family.
+      await d.update(
+        'wardrobe_item',
+        {'color_family': 'cream'},
+        where: 'color_family = ?',
+        whereArgs: ['beige'],
+      );
+      await d.update(
+        'wardrobe_item',
+        {'color_family': 'gray'},
+        where: 'color_family IN (?, ?)',
+        whereArgs: ['grey', 'other'],
+      );
+
+      final typeColumns = await d.rawQuery(
+        'PRAGMA table_info(ref_garment_type)',
+      );
+      if (!typeColumns.any((c) => c['name'] == 'model_class')) {
+        await d.execute(
+          'ALTER TABLE ref_garment_type ADD COLUMN model_class TEXT',
+        );
+      }
+      const typeToModelClass = <String, String>{
+        'accessory': 'accessories',
+        'bag': 'bag',
+        'blazer': 'outerwear',
+        'blouse': 'topwear',
+        'body': 'topwear',
+        'dress': 'one piece',
+        'hat': 'accessories',
+        'hoodie': 'topwear',
+        'longsleeve': 'topwear',
+        'outwear': 'outerwear',
+        'pants': 'bottomwear',
+        'polo': 'topwear',
+        'shirt': 'topwear',
+        'shoes': 'footwear',
+        'shorts': 'bottomwear',
+        'skirt': 'bottomwear',
+        't_shirt': 'topwear',
+        'top': 'topwear',
+        'undershirt': 'topwear',
+      };
+      for (final entry in typeToModelClass.entries) {
+        await d.update(
+          'ref_garment_type',
+          {'model_class': entry.value},
+          where: 'garment_type = ?',
+          whereArgs: [entry.key],
+        );
+      }
+      await d.execute(
+        'UPDATE ref_garment_type SET model_class = CASE slot '
+        "WHEN 'top' THEN 'topwear' "
+        "WHEN 'bottom' THEN 'bottomwear' "
+        "WHEN 'onepiece' THEN 'one piece' "
+        "WHEN 'outer' THEN 'outerwear' "
+        "WHEN 'shoes' THEN 'footwear' "
+        "WHEN 'headwear' THEN 'accessories' "
+        "WHEN 'accessory' THEN 'accessories' "
+        "WHEN 'bag' THEN 'bag' "
+        "ELSE 'other' END "
+        'WHERE model_class IS NULL',
+      );
+
+      final wardrobeColumns = await d.rawQuery(
+        'PRAGMA table_info(wardrobe_item)',
+      );
+      for (final column in const {
+        'model_class': 'TEXT',
+        'classifier_version': 'TEXT',
+        'color_confidence': 'REAL',
+      }.entries) {
+        if (!wardrobeColumns.any((c) => c['name'] == column.key)) {
+          await d.execute(
+            'ALTER TABLE wardrobe_item '
+            'ADD COLUMN ${column.key} ${column.value}',
+          );
+        }
+      }
+      await d.execute(
+        'UPDATE wardrobe_item SET model_class = ('
+        'SELECT r.model_class FROM ref_garment_type r '
+        'WHERE r.garment_type = wardrobe_item.garment_type) '
+        'WHERE model_class IS NULL',
+      );
+      await d.execute(
+        "UPDATE wardrobe_item SET classifier_version = 'legacy' "
+        'WHERE classifier_version IS NULL',
+      );
+    }
   }
 
   // ---------- Lookup ML (hasil model sklearn yang sudah dihitung untuk semua kombinasi) ----------
@@ -174,8 +359,11 @@ class LocalDb {
   ) async {
     final d = await db;
     final r = await d.rawQuery(
-      'SELECT pred, p_non_formal, p_semi_formal, p_formal FROM ml_formality '
-      'WHERE garment_type=? AND color_family=? AND gender=? AND age_group=?',
+      'SELECT m.pred, m.p_non_formal, m.p_semi_formal, m.p_formal '
+      'FROM ml_formality m '
+      'JOIN ref_color c ON c.ml_family = m.color_family '
+      'WHERE m.garment_type=? AND c.color_family=? AND m.gender=? '
+      'AND m.age_group=? LIMIT 1',
       [type, color, gender, age],
     );
     if (r.isEmpty) {
@@ -198,8 +386,10 @@ class LocalDb {
   ) async {
     final d = await db;
     return d.rawQuery(
-      'SELECT style, prob FROM ml_style '
-      'WHERE garment_type=? AND color_family=? AND gender=? AND age_group=? ORDER BY prob DESC',
+      'SELECT m.style, m.prob FROM ml_style m '
+      'JOIN ref_color c ON c.ml_family = m.color_family '
+      'WHERE m.garment_type=? AND c.color_family=? AND m.gender=? '
+      'AND m.age_group=? ORDER BY m.prob DESC',
       [type, color, gender, age],
     );
   }
@@ -627,8 +817,10 @@ class LocalDb {
       SELECT c.garment_type, c.color_family, AVG(p.score) AS score
       FROM catalog_item c
       JOIN wardrobe_item w ON w.id IN ($ph)
-      JOIN ml_pair_score p ON p.type_a=w.garment_type AND p.color_a=w.color_family
-                          AND p.type_b=c.garment_type AND p.color_b=c.color_family
+      JOIN ref_color wc ON wc.color_family = w.color_family
+      JOIN ref_color cc ON cc.color_family = c.color_family
+      JOIN ml_pair_score p ON p.type_a=w.garment_type AND p.color_a=wc.ml_family
+                          AND p.type_b=c.garment_type AND p.color_b=cc.ml_family
       WHERE c.slot=? AND c.formality=? ${filterGender ? "AND c.gender IN (?, 'unisex')" : ''} AND c.age_group=?
       GROUP BY c.garment_type, c.color_family ORDER BY score DESC LIMIT ?''',
       [...selectedIds, slot, formality, if (filterGender) gender, age, k],

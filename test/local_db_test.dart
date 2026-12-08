@@ -52,8 +52,8 @@ void main() {
   )).isNotEmpty;
 
   group('migrasi', () {
-    test('database memakai versi 7', () async {
-      expect(await database.getVersion(), 7);
+    test('database memakai versi 8', () async {
+      expect(await database.getVersion(), 8);
     });
   });
 
@@ -390,6 +390,44 @@ void main() {
       expect(prob, [...prob]..sort((a, b) => b.compareTo(a)));
     });
 
+    test('warna kanonik memakai ml_family untuk lookup ML', () async {
+      final baris = (await database.rawQuery(
+        'SELECT garment_type, gender, age_group, pred FROM ml_formality '
+        "WHERE color_family = 'beige' LIMIT 1",
+      )).single;
+      final args = [
+        baris['garment_type'] as String,
+        'cream',
+        baris['gender'] as String,
+        baris['age_group'] as String,
+      ];
+
+      final formalitas = await dao.predictFormality(
+        args[0],
+        args[1],
+        args[2],
+        args[3],
+      );
+      final gaya = await dao.predictStyles(args[0], args[1], args[2], args[3]);
+
+      expect(formalitas['pred'], baris['pred']);
+      expect(gaya, isNotEmpty);
+    });
+
+    test('recommendForSlot memakai ml_family untuk warna kanonik', () async {
+      final id = await tambah(color: 'cream');
+
+      final hasil = await dao.recommendForSlot(
+        selectedIds: [id],
+        slot: 'bottom',
+        formality: 'non_formal',
+        gender: 'unisex',
+        age: 'adult',
+      );
+
+      expect(hasil, isNotEmpty);
+    });
+
     test('recommendForSlot kosong bila belum ada item terpilih', () async {
       final r = await dao.recommendForSlot(
         selectedIds: const [],
@@ -407,6 +445,103 @@ void main() {
     test('database asset baru langsung punya tabel baru', () async {
       expect(await adaTabel(database, 'app_preference'), isTrue);
       expect(await adaTabel(database, 'recommendation_history'), isTrue);
+      expect(await adaTabel(database, 'ref_model_class'), isTrue);
+    });
+
+    test('v8 mengisi referensi 8 kelas dan 17 warna aktif', () async {
+      final classes = await database.query('ref_model_class');
+      expect(classes, hasLength(8));
+      expect(
+        classes.singleWhere((r) => r['model_class'] == 'other')['is_garment'],
+        0,
+      );
+
+      final active = await database.query('ref_color', where: 'is_active = 1');
+      expect(active, hasLength(17));
+      expect(
+        active.map((r) => r['color_family']),
+        containsAll([
+          'black',
+          'white',
+          'gray',
+          'cream',
+          'brown',
+          'red',
+          'maroon',
+          'pink',
+          'orange',
+          'yellow',
+          'green',
+          'olive',
+          'teal',
+          'blue',
+          'navy',
+          'purple',
+          'multicolor',
+        ]),
+      );
+      final cream = active.singleWhere((r) => r['color_family'] == 'cream');
+      expect(cream['ml_family'], 'beige');
+
+      final aliases = await database.query(
+        'ref_color',
+        where: 'color_family IN (?, ?)',
+        whereArgs: ['beige', 'other'],
+      );
+      expect(aliases, hasLength(2));
+      expect(aliases.every((r) => r['is_active'] == 0), isTrue);
+
+      final types = await database.query('ref_garment_type');
+      expect(types, hasLength(19));
+      expect(types.every((r) => r['model_class'] != null), isTrue);
+      expect(
+        types.singleWhere((r) => r['garment_type'] == 't_shirt')['model_class'],
+        'topwear',
+      );
+      expect(
+        types.singleWhere((r) => r['garment_type'] == 'pants')['model_class'],
+        'bottomwear',
+      );
+    });
+
+    test('v8 mempertahankan item lama dan memetakan warna alias', () async {
+      final path = p.join(folder.path, 'lama-v8.db');
+      await File(asset).copy(path);
+      final lama = await factory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 1, onCreate: (d, _) async {}),
+      );
+      final topId = await lama.insert('wardrobe_item', {
+        'image_path': '/foto/atas.jpg',
+        'garment_type': 't_shirt',
+        'slot': 'top',
+        'color_family': 'beige',
+        'detection_conf': 0.9,
+        'formality': 'non_formal',
+      });
+      final bottomId = await lama.insert('wardrobe_item', {
+        'image_path': '/foto/bawah.jpg',
+        'garment_type': 'pants',
+        'slot': 'bottom',
+        'color_family': 'other',
+        'detection_conf': 0.8,
+        'formality': 'non_formal',
+      });
+      await lama.close();
+
+      final baru = await factory.openDatabase(
+        path,
+        options: LocalDb.openOptions,
+      );
+      addTearDown(baru.close);
+
+      final rows = await baru.query('wardrobe_item', orderBy: 'id ASC');
+      expect(rows.map((r) => r['id']), [topId, bottomId]);
+      expect(rows.map((r) => r['color_family']), ['cream', 'gray']);
+      expect(rows.map((r) => r['model_class']), ['topwear', 'bottomwear']);
+      expect(rows.every((r) => r['classifier_version'] == 'legacy'), isTrue);
+      expect(await baru.getVersion(), 8);
+      expect(await baru.rawQuery('PRAGMA foreign_key_check'), isEmpty);
     });
 
     test('versi 2 ditingkatkan tanpa menghilangkan data lama', () async {

@@ -39,6 +39,18 @@ Future<Database> _createTestDb() async {
     'name TEXT NOT NULL, garment_type TEXT UNIQUE, slot TEXT NOT NULL)',
   );
   await db.execute(
+    'CREATE TABLE ref_color ('
+    'color_family TEXT PRIMARY KEY, hex TEXT NOT NULL, '
+    'ml_family TEXT, is_active INTEGER NOT NULL DEFAULT 1)',
+  );
+  for (final color in ['black', 'white', 'gray', 'blue']) {
+    await db.insert('ref_color', {
+      'color_family': color,
+      'hex': '#000000',
+      'ml_family': color,
+    });
+  }
+  await db.execute(
     'CREATE TABLE ml_pair_score ('
     'type_a TEXT, color_a TEXT, type_b TEXT, color_b TEXT, score REAL)',
   );
