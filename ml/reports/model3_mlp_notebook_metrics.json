@@ -1,0 +1,136 @@
+{
+  "task": "Model 3 MLP skor kecocokan atasan dan bawahan",
+  "generated": "2026-12-11",
+  "notebook": "ml/notebooks/model3_mlp_sera_z.ipynb",
+  "data": {
+    "sumber": "Marqo/polyvore (Hugging Face, Apache-2.0)",
+    "revisi": "8c782ee447faf2d2a0402ac883cf07d3b3f43e1c",
+    "barang_terpakai": 19555,
+    "split": {
+      "train": {
+        "outfit": 4232,
+        "pasangan_cocok": 4593,
+        "pembanding": 22965
+      },
+      "val": {
+        "outfit": 907,
+        "pasangan_cocok": 993,
+        "pembanding": 8937
+      },
+      "test": {
+        "outfit": 908,
+        "pasangan_cocok": 999,
+        "pembanding": 8991
+      }
+    }
+  },
+  "model": {
+    "lapisan": [
+      128,
+      64,
+      32
+    ],
+    "dropout": 0.3,
+    "l2": 0.001,
+    "parameter": 14254,
+    "auc_validation": 0.5641
+  },
+  "hasil_test": [
+    {
+      "model": "MLP",
+      "auc": 0.5701,
+      "auc_bawah": 0.552,
+      "auc_atas": 0.5891,
+      "hit@3": 0.3824,
+      "hit@3_bawah": 0.3523,
+      "hit@3_atas": 0.4164
+    },
+    {
+      "model": "Random Forest",
+      "auc": 0.5562,
+      "auc_bawah": 0.5369,
+      "auc_atas": 0.5745,
+      "hit@3": 0.3714,
+      "hit@3_bawah": 0.34,
+      "hit@3_atas": 0.3994
+    },
+    {
+      "model": "Logistic Regression",
+      "auc": 0.5334,
+      "auc_bawah": 0.5152,
+      "auc_atas": 0.5526,
+      "hit@3": 0.3373,
+      "hit@3_bawah": 0.3087,
+      "hit@3_atas": 0.3681
+    },
+    {
+      "model": "Tabel ml_pair_score",
+      "auc": 0.5332,
+      "auc_bawah": 0.5169,
+      "auc_atas": 0.5503,
+      "hit@3": 0.3341,
+      "hit@3_bawah": 0.3087,
+      "hit@3_atas": 0.3604
+    },
+    {
+      "model": "Aturan harmoni",
+      "auc": 0.5058,
+      "auc_bawah": 0.4882,
+      "auc_atas": 0.5227,
+      "hit@3": 0.3128,
+      "hit@3_bawah": 0.2875,
+      "hit@3_atas": 0.3353
+    }
+  ],
+  "acuan_acak": {
+    "auc": 0.5,
+    "hit@3": 0.3
+  },
+  "selisih_auc_mlp": {
+    "Aturan harmoni": {
+      "selisih_auc": 0.0643,
+      "bawah": 0.0395,
+      "atas": 0.092,
+      "kesimpulan": "MLP lebih baik"
+    },
+    "Tabel ml_pair_score": {
+      "selisih_auc": 0.0369,
+      "bawah": 0.0193,
+      "atas": 0.0543,
+      "kesimpulan": "MLP lebih baik"
+    },
+    "Random Forest": {
+      "selisih_auc": 0.0139,
+      "bawah": -0.0032,
+      "atas": 0.0323,
+      "kesimpulan": "belum terbukti berbeda"
+    },
+    "Logistic Regression": {
+      "selisih_auc": 0.0367,
+      "bawah": 0.0184,
+      "atas": 0.0532,
+      "kesimpulan": "MLP lebih baik"
+    }
+  },
+  "target_auc": 0.75,
+  "target_tercapai": false,
+  "tflite": {
+    "float32": {
+      "ukuran_kb": 56.1,
+      "auc_test": 0.5701,
+      "hit@3": 0.3824,
+      "selisih_skor_maks": 0.0
+    },
+    "int8": {
+      "ukuran_kb": 23.8,
+      "auc_test": 0.5707,
+      "hit@3": 0.3957,
+      "selisih_skor_maks": 0.106676
+    }
+  },
+  "environment": {
+    "python": "3.11.16",
+    "tensorflow": "2.22.0",
+    "sklearn": "1.9.1"
+  }
+}
