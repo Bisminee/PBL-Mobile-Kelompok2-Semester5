@@ -85,7 +85,7 @@ class ClothingGridCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '  Â·  ',
+                        '  ·  ',
                         style: AppTextStyles.label.copyWith(fontSize: 11),
                       ),
                       Container(
