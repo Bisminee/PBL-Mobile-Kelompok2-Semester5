@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_text_styles.dart';
+import '../../services/onboarding_state.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/responsive.dart';
 import '../../widgets/onboarding/onboarding_illustrations.dart';
@@ -35,7 +36,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _next() {
     if (_isLast) {
-      context.go(AppRoutes.login);
+      _finish();
     } else {
       _controller.nextPage(
         duration: const Duration(milliseconds: 300),
@@ -44,7 +45,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _skip() => context.go(AppRoutes.login);
+  void _skip() => _finish();
+
+  /// Onboarding cukup tampil sekali, baik diselesaikan maupun dilewati.
+  void _finish() {
+    markOnboardingDone();
+    context.go(AppRoutes.login);
+  }
 
   @override
   void dispose() {
