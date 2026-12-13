@@ -174,10 +174,12 @@ class LocalDb {
     String age,
   ) async {
     final d = await db;
+    // ml_formality memakai 14 warna, sedangkan Detection.color memakai 16 keluarga.
+    final dbColor = databaseFamilyForColor(color);
     final r = await d.rawQuery(
       'SELECT pred, p_non_formal, p_semi_formal, p_formal FROM ml_formality '
       'WHERE garment_type=? AND color_family=? AND gender=? AND age_group=?',
-      [type, color, gender, age],
+      [type, dbColor, gender, age],
     );
     if (r.isEmpty) {
       return {

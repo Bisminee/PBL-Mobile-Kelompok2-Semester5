@@ -238,6 +238,14 @@ def write_outputs(result):
     )
 
     labels = sorted(result["per_class"])
+    matrix_labels = sorted(
+        set(labels)
+        | {
+            pred
+            for row in result["confusion"].values()
+            for pred in row
+        }
+    )
     per_class_rows = "\n".join(
         f"| {label} | {item['support']} | {item['precision']:.3f} | "
         f"{item['recall']:.3f} | {item['f1']:.3f} |"
@@ -245,12 +253,15 @@ def write_outputs(result):
     )
     confusion_rows = "\n".join(
         f"| {actual} | "
-        + " | ".join(str(result["confusion"].get(actual, {}).get(pred, 0)) for pred in labels)
+        + " | ".join(
+            str(result["confusion"].get(actual, {}).get(pred, 0))
+            for pred in matrix_labels
+        )
         + " |"
         for actual in labels
     )
-    header = "| aktual \\ prediksi | " + " | ".join(labels) + " |"
-    separator = "|---|" + "---|" * len(labels)
+    header = "| aktual \\ prediksi | " + " | ".join(matrix_labels) + " |"
+    separator = "|---|" + "---|" * len(matrix_labels)
     skipped_text = ", ".join(
         f"{count} {reason}" for reason, count in result["skipped"].items()
     )
@@ -287,11 +298,16 @@ bukan integrasi query.
 | Top-3 hit rate | {result['top3']:.3f} |
 | Macro F1 | {result['macro_f1']:.3f} |
 
+Macro F1 dihitung hanya dari style yang memiliki support aktual.
+
 | Style | Support | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
 {per_class_rows}
 
 ## 3. Confusion matrix top-1
+
+Matriks ini menampilkan semua label yang muncul sebagai prediksi, termasuk
+style yang tidak memiliki support aktual.
 
 {header}
 {separator}
