@@ -81,5 +81,3 @@ void main() {
     });
   });
 }
-
-void _extraColorFamilyMappingChecks() {}
