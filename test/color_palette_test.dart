@@ -1,93 +1,75 @@
-﻿// File pengujian untuk memvalidasi stabilitas pemetaan 14 palet warna.
-// Memastikan output warna dari ekstraktor diterjemahkan ke UI dengan konsisten.
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:sera_z/services/color_extractor.dart';
+import 'package:sera_z/services/color_family.dart';
 import 'package:sera_z/services/color_palette.dart';
 
 void main() {
-  group('Palet 14 warna', () {
-    test('berisi 14 nama unik', () {
+  group('Palet 14 warna UI & 14 label tabel ML', () {
+    test('berisi 14 nama UI unik dan 14 label ML unik', () {
       expect(colorPalette14.length, 14);
       expect(colorPalette14.toSet().length, 14);
+
+      expect(mlColorFamily14.length, 14);
+      expect(mlColorFamily14.toSet().length, 14);
     });
 
-    test('memetakan seluruh keluarga warna dan alias Inggris ke nama palet', () {
-      expect(paletteNameForFamily('black'), 'hitam');
-      expect(paletteNameForFamily('white'), 'putih');
-      expect(paletteNameForFamily('gray'), 'abu-abu');
-      expect(paletteNameForFamily('grey'), 'abu-abu');
-      expect(paletteNameForFamily('beige'), 'krem');
+    test('seluruh 16 keluarga internal memetakan ke palet UI dan tabel ML', () {
+      for (final family in ColorFamily.values) {
+        expect(isPaletteName(family.paletteName), isTrue, reason: family.key);
+        expect(isMlColorFamily(family.databaseFamily), isTrue, reason: family.key);
+      }
+    });
+
+    test('keputusan pemetaan warna khusus selaras dengan remapping_warna_sera_z', () {
+      expect(databaseFamilyForColor('cream'), 'beige');
+      expect(databaseFamilyForColor('maroon'), 'red');
+      expect(databaseFamilyForColor('olive'), 'green');
+      expect(databaseFamilyForColor('teal'), 'blue');
+      expect(databaseFamilyForColor('navy'), 'blue');
+
       expect(paletteNameForFamily('cream'), 'krem');
-      expect(paletteNameForFamily('brown'), 'cokelat');
-      expect(paletteNameForFamily('red'), 'merah');
       expect(paletteNameForFamily('maroon'), 'merah');
-      expect(paletteNameForFamily('pink'), 'pink');
-      expect(paletteNameForFamily('orange'), 'oranye');
-      expect(paletteNameForFamily('yellow'), 'kuning');
-      expect(paletteNameForFamily('green'), 'hijau');
-      expect(paletteNameForFamily('sage'), 'hijau army');
-      expect(paletteNameForFamily('army green'), 'hijau army');
-      expect(paletteNameForFamily('blue'), 'biru muda');
-      expect(paletteNameForFamily('denim'), 'biru muda');
-      expect(paletteNameForFamily('light blue'), 'biru muda');
+      expect(paletteNameForFamily('olive'), 'hijau army');
+      expect(paletteNameForFamily('teal'), 'biru muda');
       expect(paletteNameForFamily('navy'), 'navy');
-      expect(paletteNameForFamily('purple'), 'ungu');
     });
 
-    test('idempoten untuk seluruh 14 nama palet bahasa Indonesia', () {
-      for (final name in colorPalette14) {
-        expect(paletteNameForFamily(name), name);
-        expect(isPaletteName(name), isTrue);
-      }
+    test('normalisasi alias dan nilai tidak dikenal ke other', () {
+      expect(canonicalColorKey('beige'), 'cream');
+      expect(canonicalColorKey('grey'), 'gray');
+      expect(canonicalColorKey('sage'), 'olive');
+      expect(canonicalColorKey('hijau army'), 'olive');
+      expect(canonicalColorKey('denim'), 'blue');
+      expect(canonicalColorKey('BIRU MUDA'), 'blue');
+      expect(canonicalColorKey(''), 'other');
+      expect(canonicalColorKey(null), 'other');
+
+      expect(databaseFamilyForColor('tidak_ada'), 'other');
+      expect(databaseFamilyForColor('multicolor'), 'multicolor');
+      expect(databaseFamilyForColor(null), 'other');
     });
 
-    test('semua hasil pemetaan keluarga yang dikenal ada di palet', () {
-      for (final family in [
-        'black',
-        'white',
-        'gray',
-        'grey',
-        'beige',
-        'cream',
-        'brown',
-        'red',
-        'maroon',
-        'pink',
-        'orange',
-        'yellow',
-        'green',
-        'sage',
-        'army green',
-        'blue',
-        'denim',
-        'light blue',
-        'navy',
-        'purple',
-      ]) {
-        expect(isPaletteName(paletteNameForFamily(family)), isTrue);
-      }
+    test('sqlColorFamilyCase menghasilkan ekspresi SQL CASE yang lengkap', () {
+      final expr = sqlColorFamilyCase('w.color_family');
+      expect(expr, contains("WHEN w.color_family = 'cream' THEN 'beige'"));
+      expect(expr, contains("WHEN w.color_family = 'maroon' THEN 'red'"));
+      expect(expr, contains("WHEN w.color_family = 'olive' THEN 'green'"));
+      expect(expr, contains("WHEN w.color_family = 'teal' THEN 'blue'"));
+      expect(expr, contains("WHEN w.color_family = 'navy' THEN 'blue'"));
     });
 
-    test('keluarga tidak dikenal dan fallback other dikembalikan apa adanya', () {
-      expect(paletteNameForFamily('unknown'), 'unknown');
-      expect(isPaletteName('unknown'), isFalse);
-
-      expect(paletteNameForFamily('other'), 'other');
-      expect(isPaletteName('other'), isFalse);
-
-      expect(paletteNameForFamily(''), '');
-      expect(isPaletteName(''), isFalse);
-    });
-
-    test('ColorResult memetakan family ke paletteName secara konsisten', () {
-      final navy = ColorResult('navy', '#000080', const {'navy': 1.0});
+    test('ColorResult memetakan family ke paletteName dan databaseFamily', () {
+      final navy = ColorResult('navy', '#23335c', const {'navy': 1.0});
       expect(navy.paletteName, 'navy');
+      expect(navy.databaseFamily, 'blue');
 
-      final denim = ColorResult('denim', '#2F5D9E', const {'denim': 1.0});
-      expect(denim.paletteName, 'biru muda');
+      final maroon = ColorResult('maroon', '#7d2936', const {'maroon': 1.0});
+      expect(maroon.paletteName, 'merah');
+      expect(maroon.databaseFamily, 'red');
 
       final fallback = ColorResult('other', '#9E9E9E', const {});
       expect(fallback.paletteName, 'other');
+      expect(fallback.databaseFamily, 'other');
     });
   });
 }
