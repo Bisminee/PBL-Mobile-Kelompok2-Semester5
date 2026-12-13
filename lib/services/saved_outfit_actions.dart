@@ -91,62 +91,13 @@ Future<void> _editOutfit(
   WidgetRef ref,
   SavedOutfit outfit,
 ) async {
-  final controller = TextEditingController(text: outfit.name);
-  var formality = outfit.formality;
-
+  // Controller kolom nama dimiliki widget dialog dan dibuang di dispose()
+  // dialog itu, yaitu setelah animasi tutup selesai. Membuangnya tepat
+  // setelah showDialog selesai membuat layar merah "_dependents.isEmpty".
   final result = await showDialog<({String name, String formality})>(
     context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setDialogState) => AlertDialog(
-        title: const Text('Edit outfit'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: controller,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Nama outfit',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: formality,
-              decoration: const InputDecoration(
-                labelText: 'Formalitas',
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final f in formalityValues)
-                  DropdownMenuItem(value: f, child: Text(formalityLabel(f))),
-              ],
-              onChanged: (value) {
-                if (value != null) setDialogState(() => formality = value);
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () {
-              final name = controller.text.trim();
-              Navigator.of(ctx).pop((
-                name: name.isEmpty ? outfit.title : name,
-                formality: formality,
-              ));
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
-    ),
+    builder: (_) => _EditOutfitDialog(outfit: outfit),
   );
-  controller.dispose();
   if (result == null || !context.mounted) return;
 
   final uid = ref.read(activeUidProvider);
@@ -227,6 +178,80 @@ Future<void> deleteSavedOutfit(
         content: Text('Gagal menghapus outfit. Coba lagi.'),
         behavior: SnackBarBehavior.floating,
       ),
+    );
+  }
+}
+
+/// Dialog edit nama dan formalitas outfit tersimpan.
+class _EditOutfitDialog extends StatefulWidget {
+  const _EditOutfitDialog({required this.outfit});
+
+  final SavedOutfit outfit;
+
+  @override
+  State<_EditOutfitDialog> createState() => _EditOutfitDialogState();
+}
+
+class _EditOutfitDialogState extends State<_EditOutfitDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.outfit.name,
+  );
+  late String _formality = widget.outfit.formality;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit outfit'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _controller,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Nama outfit',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _formality,
+            decoration: const InputDecoration(
+              labelText: 'Formalitas',
+              border: OutlineInputBorder(),
+            ),
+            items: [
+              for (final f in formalityValues)
+                DropdownMenuItem(value: f, child: Text(formalityLabel(f))),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _formality = value);
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        TextButton(
+          onPressed: () {
+            final name = _controller.text.trim();
+            Navigator.of(context).pop((
+              name: name.isEmpty ? widget.outfit.title : name,
+              formality: _formality,
+            ));
+          },
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }

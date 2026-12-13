@@ -70,31 +70,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   /// Dialog ubah nama tampilan. Menulis ke Firebase Auth dan `profiles/{uid}`.
   Future<void> _editName(AppUser? user) async {
-    final controller = TextEditingController(text: user?.name ?? '');
+    // Controller dibuang oleh dialog sendiri setelah animasi tutup selesai,
+    // supaya tidak muncul layar merah "_dependents.isEmpty".
     final nama = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Edit Profil'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Nama tampilan'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+      builder: (_) => _EditNameDialog(initialName: user?.name ?? ''),
     );
-    controller.dispose();
 
     if (nama == null || nama.isEmpty || nama == user?.name) return;
     final rapi = normalizeDisplayName(nama);
@@ -442,6 +423,51 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Dialog ubah nama tampilan. Mengembalikan nama baru, atau null bila batal.
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Profil'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(labelText: 'Nama tampilan'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }

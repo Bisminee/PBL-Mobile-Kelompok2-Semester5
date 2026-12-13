@@ -24,6 +24,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final tombol in ['Batal', 'Simpan']) {
+    testWidgets('dialog Edit Profil ditutup lewat $tombol tanpa error', (
+      tester,
+    ) async {
+      await _pumpProfile(tester);
+
+      final edit = find.text('Edit Profile');
+      await tester.scrollUntilVisible(edit, 250);
+      await tester.tap(edit);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Profil'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Nama Baru');
+      await tester.tap(find.text(tombol));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit Profil'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('menu Appearance membuka pilihan tema', (tester) async {
     await _pumpProfile(tester);
 
