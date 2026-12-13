@@ -11,6 +11,13 @@ Future<void> _pumpProfile(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Admin Panel tidak ada di aplikasi mobile', (tester) async {
+    await _pumpProfile(tester);
+
+    expect(find.text('Admin Panel'), findsNothing);
+    expect(find.text('ADMIN'), findsNothing);
+  });
+
   testWidgets('menu About membuka dialog informasi', (tester) async {
     await _pumpProfile(tester);
 
