@@ -30,6 +30,8 @@ bukan integrasi query.
 | Top-3 hit rate | 0.618 |
 | Macro F1 | 0.154 |
 
+Macro F1 dihitung hanya dari style yang memiliki support aktual.
+
 | Style | Support | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
 | casual | 273 | 0.221 | 0.187 | 0.202 |
@@ -40,13 +42,16 @@ bukan integrasi query.
 
 ## 3. Confusion matrix top-1
 
-| aktual \ prediksi | casual | commuter | elegant | preppy | sporty |
-|---|---|---|---|---|---|
-| casual | 51 | 27 | 7 | 9 | 13 |
-| commuter | 143 | 64 | 1 | 6 | 36 |
-| elegant | 2 | 17 | 0 | 2 | 0 |
-| preppy | 9 | 8 | 0 | 0 | 1 |
-| sporty | 26 | 21 | 2 | 1 | 52 |
+Matriks ini menampilkan semua label yang muncul sebagai prediksi, termasuk
+style yang tidak memiliki support aktual.
+
+| aktual \ prediksi | casual | commuter | elegant | minimalist | preppy | sporty | streetwear | vintage |
+|---|---|---|---|---|---|---|---|---|
+| casual | 51 | 27 | 7 | 83 | 9 | 13 | 48 | 35 |
+| commuter | 143 | 64 | 1 | 1 | 6 | 36 | 0 | 39 |
+| elegant | 2 | 17 | 0 | 1 | 2 | 0 | 0 | 0 |
+| preppy | 9 | 8 | 0 | 0 | 0 | 1 | 0 | 3 |
+| sporty | 26 | 21 | 2 | 71 | 1 | 52 | 90 | 22 |
 
 ## 4. Kesimpulan
 

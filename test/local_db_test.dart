@@ -391,7 +391,7 @@ void main() {
       expect(prob, [...prob]..sort((a, b) => b.compareTo(a)));
     });
 
-    test('setiap kelas model dapat style untuk 16 keluarga warna', () async {
+    test('tujuh kelas pakaian dapat style untuk 16 keluarga warna', () async {
       const labels = [
         'topwear',
         'bottomwear',
@@ -416,6 +416,53 @@ void main() {
         }
       }
     });
+
+    test(
+      'formalitas memakai pemetaan 16 keluarga ke 14 warna database',
+      () async {
+        const labels = [
+          'topwear',
+          'bottomwear',
+          'one piece',
+          'outerwear',
+          'accessories',
+          'footwear',
+          'bag',
+        ];
+
+        for (final label in labels) {
+          final jenis = granularTypeOf(label)!;
+          for (final warna in ColorFamily.values) {
+            final dbColor = warna.databaseFamily;
+            final expected = (await database.query(
+              'ml_formality',
+              columns: ['pred'],
+              where:
+                  'garment_type=? AND color_family=? AND gender=? AND age_group=?',
+              whereArgs: [jenis, dbColor, 'unisex', 'adult'],
+            )).single;
+
+            final formalitas = await dao.predictFormality(
+              jenis,
+              warna.key,
+              'unisex',
+              'adult',
+            );
+
+            expect(
+              formalitas['pred'],
+              expected['pred'],
+              reason: '$label/${warna.key} -> $dbColor',
+            );
+            final total =
+                (formalitas['p_non_formal'] as double) +
+                (formalitas['p_semi_formal'] as double) +
+                (formalitas['p_formal'] as double);
+            expect(total, closeTo(1.0, 0.01), reason: '$label/${warna.key}');
+          }
+        }
+      },
+    );
 
     test('recommendForSlot kosong bila belum ada item terpilih', () async {
       final r = await dao.recommendForSlot(
