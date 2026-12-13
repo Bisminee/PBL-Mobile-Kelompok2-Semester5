@@ -13,6 +13,7 @@ yang belum punya bukti.
 | Admin Panel dihapus | `PRIMER` | test `profile_actions_test.dart`, PR #86 |
 | “Cara membaca” dihapus | `PRIMER` | test `outfit_detail_test.dart`, PR #88 |
 | Model 8 kelas terpasang | `PRIMER` | `raw/model-info.txt`, `labels.txt` |
+| Akurasi model 8 kelas | `BELUM` | metadata hanya paritas ekspor 6 sampel |
 | Database dev v7 | `PRIMER` | `raw/database-summary.txt` |
 | Database v9 aktif di APK | `TIDAK BERLAKU` | v9 hanya branch lokal |
 | Multi-item v9 aktif di APK | `TIDAK BERLAKU` | hanya branch lokal |

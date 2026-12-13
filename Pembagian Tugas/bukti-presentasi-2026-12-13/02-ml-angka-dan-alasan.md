@@ -35,6 +35,42 @@ assets/models/labels.txt
 lib/services/garment_classifier.dart
 ```
 
+### Bukti yang ada untuk model 8 kelas
+
+Model 8 kelas memiliki metadata ekspor, tetapi tidak memiliki laporan akurasi
+test set.
+
+Sumber:
+
+```text
+D:\Kuliah\Semester5\PBL\ml\runs\export_8kelas\metadata.json
+raw/model-8-kelas-metadata.json
+```
+
+Isi validasi:
+
+```text
+samples                 : 6
+same_top1_as_pt         : true
+nchw_vs_nhwc_max_abs_diff: 2.1e-07
+```
+
+Arti:
+
+- enam gambar uji paritas menghasilkan top-1 yang sama antara model PyTorch
+  dan TFLite;
+- perbedaan tensor NCHW dan NHWC sangat kecil;
+- ini membuktikan kompatibilitas ekspor, bukan akurasi klasifikasi.
+
+Yang tidak ada:
+
+- akurasi pada test set;
+- macro F1;
+- confusion matrix;
+- evaluasi per kelas;
+- evaluasi foto lapangan;
+- evaluasi dengan preprocessing Flutter pada data uji besar.
+
 ### Angka 94,34 persen
 
 Angka ini **tidak berlaku untuk model 8 kelas yang terpasang di aplikasi**.

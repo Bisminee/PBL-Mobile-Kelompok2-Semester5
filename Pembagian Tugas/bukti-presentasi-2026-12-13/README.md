@@ -59,6 +59,8 @@ Catatan: APK 2019 dibangun dari branch `fix/remove-color-reading` commit
 | `raw/device-info.txt` | Model dan versi Android/APK |
 | `raw/database-summary.txt` | Ringkasan database tanpa data pribadi |
 | `raw/model-info.txt` | Ukuran, hash, dan label model |
+| `raw/model-8-kelas-metadata.json` | Metadata ekspor model 8 kelas |
+| `raw/model-8-kelas-labels.txt` | Label model 8 kelas |
 
 Rahasia, email, UID mentah, foto pengguna, dan database pengguna tidak
 di-commit.
