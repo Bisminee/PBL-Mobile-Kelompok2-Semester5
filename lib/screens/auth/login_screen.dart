@@ -10,6 +10,7 @@ import '../../config/app_routes.dart';
 import '../../config/app_text_styles.dart';
 import '../../services/auth_listenable.dart';
 import '../../services/auth_service.dart';
+import '../../services/network_check.dart';
 import '../../services/providers.dart';
 import '../../services/user_repository.dart';
 import '../../widgets/common/app_button.dart';
@@ -19,9 +20,16 @@ import '../../widgets/common/responsive.dart';
 /// (`flutter build apk --dart-define=DEV_SKIP_AUTH=true`).
 const bool _devSkipAuth = bool.fromEnvironment('DEV_SKIP_AUTH');
 
+/// Pesan yang tampil bila login dicoba tanpa koneksi internet.
+const String pesanTanpaInternet = 'Tidak ada koneksi internet.';
+
 /// Halaman masuk dengan Google.
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.connectionCheck});
+
+  /// Pemeriksa koneksi internet. Null berarti [hasInternetConnection];
+  /// diganti di test.
+  final Future<bool> Function()? connectionCheck;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -48,6 +56,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<bool> _online() => (widget.connectionCheck ?? hasInternetConnection)();
+
   Future<void> _signInWithGoogle() async {
     setState(() {
       _loading = true;
@@ -55,6 +65,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
+      // Tanpa internet, Google Sign-In hanya kembali seperti dibatalkan,
+      // jadi koneksi diperiksa dulu agar pengguna mendapat pesan.
+      if (!await _online()) {
+        if (!mounted) return;
+        setState(() => _error = pesanTanpaInternet);
+        return;
+      }
       final credential = await _authService.signInWithGoogle();
       final user = credential.user;
       if (user != null) {
@@ -82,8 +99,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       context.go(AppRoutes.home);
     } on AuthCancelledException {
+      // Koneksi bisa putus saat dialog Google terbuka; kegagalan itu juga
+      // dilaporkan sebagai pembatalan.
+      final online = await _online();
       if (!mounted) return;
-      setState(() => _error = null);
+      setState(() => _error = online ? null : pesanTanpaInternet);
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
       setState(() => _error = _pesanError(error));
@@ -117,7 +137,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String _pesanError(FirebaseAuthException error) {
     switch (error.code) {
       case 'network-request-failed':
-        return 'Tidak ada koneksi internet.';
+        return pesanTanpaInternet;
       case 'missing-id-token':
         return 'Konfigurasi Firebase belum benar. Periksa SHA-1 aplikasi.';
       case 'account-exists-with-different-credential':
