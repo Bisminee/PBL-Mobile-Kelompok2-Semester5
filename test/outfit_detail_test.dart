@@ -158,6 +158,7 @@ void main() {
       expect(find.text('Styling'), findsOneWidget);
       expect(find.text('Lemari'), findsOneWidget);
       expect(find.text('Warna per item'), findsOneWidget);
+      expect(find.text('Cara membaca'), findsNothing);
       expect(find.text(hexOf(_top.colorValue)), findsOneWidget);
       expect(find.text(hexOf(_bottom.colorValue)), findsOneWidget);
       expect(tester.takeException(), isNull);
