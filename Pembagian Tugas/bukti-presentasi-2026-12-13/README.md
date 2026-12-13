@@ -69,6 +69,8 @@ Catatan: APK 2019 dibangun dari branch `fix/remove-color-reading` commit
 | `raw/katalog-8kelas-manifest.csv` | Daftar 2.713 foto test |
 | `raw/eval-katalog-8kelas/` | Laporan evaluasi TFLite |
 | `tools/build_katalog_8kelas.py` | Pembuat test set katalog |
+| `TC-TS-Sera-Z.xlsx` | Workbook TS/TC dan bukti QA |
+| `tools/generate_ts_tc_xlsx.py` | Pembuat workbook TS/TC |
 
 Rahasia, email, UID mentah, foto pengguna, dan database pengguna tidak
 di-commit.
