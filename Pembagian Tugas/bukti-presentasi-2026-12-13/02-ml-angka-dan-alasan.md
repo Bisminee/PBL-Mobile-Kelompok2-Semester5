@@ -71,6 +71,53 @@ Yang tidak ada:
 - evaluasi foto lapangan;
 - evaluasi dengan preprocessing Flutter pada data uji besar.
 
+### Kode evaluasi yang diperiksa
+
+Folder Drive `164VwuFneEmz9qsrVkAiBTiWMc8JkDTzy` berisi:
+
+```text
+best.pt
+tes_yolo_pt.py
+test_dataset_Yolov11n.ipynb
+hasil_tes_yolo/       (kosong)
+validasi_warna_m62/   (kosong)
+```
+
+`tes_yolo_pt.py` dapat mengevaluasi `best.pt` 8 kelas dengan mode:
+
+```text
+python tes_yolo_pt.py --data <folder> --split test
+```
+
+Tetapi script itu menguji model PyTorch, bukan TFLite yang dipasang di
+aplikasi. Tidak ada hasil evaluasi 8 kelas yang tersimpan di folder tersebut.
+
+Notebook memiliki output akurasi `98,13 persen` pada 2.350 gambar, tetapi
+labelnya 10 kelas lama:
+
+```text
+dress, long_pants, long_sleeve, other, outerwear,
+shirt, shoes, shorts, skirt, tshirt
+```
+
+Angka itu tidak berlaku untuk model 8 kelas aplikasi.
+
+Kode yang sesuai untuk aplikasi sudah ada di repo:
+
+```text
+ml/scripts/15_eval_pencocokan_jenis.py
+```
+
+Script itu:
+
+- memuat `assets/models/yolo11n_cls.tflite`;
+- memakai preprocessing yang meniru `preprocessForModel`;
+- membaca folder `ml/data/raw/field_8kelas/<label>/`;
+- menghasilkan accuracy, macro F1, top-3, confusion matrix, threshold sweep,
+  dan daftar salah prediksi.
+
+Laporan belum ada karena folder foto uji lapangan belum tersedia.
+
 ### Angka 94,34 persen
 
 Angka ini **tidak berlaku untuk model 8 kelas yang terpasang di aplikasi**.

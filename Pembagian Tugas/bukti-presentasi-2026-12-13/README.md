@@ -61,6 +61,7 @@ Catatan: APK 2019 dibangun dari branch `fix/remove-color-reading` commit
 | `raw/model-info.txt` | Ukuran, hash, dan label model |
 | `raw/model-8-kelas-metadata.json` | Metadata ekspor model 8 kelas |
 | `raw/model-8-kelas-labels.txt` | Label model 8 kelas |
+| `raw/drive-164-inventory.txt` | Hasil pemeriksaan folder Drive |
 
 Rahasia, email, UID mentah, foto pengguna, dan database pengguna tidak
 di-commit.

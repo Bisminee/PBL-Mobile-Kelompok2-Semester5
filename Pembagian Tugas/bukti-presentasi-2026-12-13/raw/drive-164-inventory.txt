@@ -1,0 +1,20 @@
+Drive folder: https://drive.google.com/drive/folders/164VwuFneEmz9qsrVkAiBTiWMc8JkDTzy
+Diperiksa: 13 Desember 2026
+
+Berkas yang terlihat:
+- best.pt
+- tes_yolo_pt.py
+- test_dataset_Yolov11n.ipynb
+- __pycache__/
+
+Folder:
+- hasil_tes_yolo (tidak ada berkas yang berhasil diunduh)
+- validasi_warna_m62 (tidak ada berkas yang berhasil diunduh)
+
+Temuan:
+- tes_yolo_pt.py menguji best.pt PyTorch 8 kelas, bukan TFLite aplikasi.
+- Notebook memiliki output evaluasi 98,13 persen untuk 2.350 gambar test,
+  tetapi labelnya 10 kelas lama: dress, long_pants, long_sleeve, other,
+  outerwear, shirt, shoes, shorts, skirt, tshirt.
+- Tidak ada output evaluasi 8 kelas di notebook.
+- Tidak ada confusion matrix 8 kelas yang tersimpan.
