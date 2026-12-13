@@ -11,6 +11,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/garment.dart';
 import '../models/saved_outfit.dart';
+import 'color_palette.dart';
 
 class LocalDb {
   LocalDb._();
@@ -198,10 +199,12 @@ class LocalDb {
     String age,
   ) async {
     final d = await db;
+    // ml_style memakai 14 warna, sedangkan Detection.color memakai 16 keluarga.
+    final dbColor = databaseFamilyForColor(color);
     return d.rawQuery(
       'SELECT style, prob FROM ml_style '
       'WHERE garment_type=? AND color_family=? AND gender=? AND age_group=? ORDER BY prob DESC',
-      [type, color, gender, age],
+      [type, dbColor, gender, age],
     );
   }
 
