@@ -37,8 +37,9 @@ lib/services/garment_classifier.dart
 
 ### Bukti yang ada untuk model 8 kelas
 
-Model 8 kelas memiliki metadata ekspor, tetapi tidak memiliki laporan akurasi
-test set.
+Model 8 kelas memiliki metadata ekspor dan sudah diuji pada test set katalog
+8 kelas. Hasilnya: accuracy 87,43 persen, macro F1 79,65 persen, top-3 98,12
+persen pada 2.713 foto. Rincian ada di `04-akurasi-katalog-8-kelas.md`.
 
 Sumber:
 
@@ -64,12 +65,11 @@ Arti:
 
 Yang tidak ada:
 
-- akurasi pada test set;
-- macro F1;
-- confusion matrix;
-- evaluasi per kelas;
 - evaluasi foto lapangan;
-- evaluasi dengan preprocessing Flutter pada data uji besar.
+- evaluasi pada kondisi kamera pengguna;
+- evaluasi lintas perangkat;
+- bukti bahwa split test training 8 kelas identik dengan split yang dibuat
+  ulang (tidak ada log training 8 kelas di repo).
 
 ### Kode evaluasi yang diperiksa
 
@@ -155,7 +155,7 @@ Jadi angka 94,34 persen harus ditulis sebagai:
 
 ```text
 Akurasi model 9 kelas lama: 94,34 persen.
-Akurasi model 8 kelas aplikasi: BELUM ADA LAPORAN.
+Akurasi model 8 kelas aplikasi: 87,43 persen pada test set katalog (2.713 foto).
 ```
 
 ### Penyebab angka 94,34 persen tinggi
@@ -374,6 +374,7 @@ Solusi:
 | Angka | Boleh diklaim? | Syarat |
 |---|---|---|
 | 94,34% | Tidak untuk app 8 kelas | Hanya untuk model 9 kelas lama |
+| 87,43% | Ya, terbatas | Test katalog 2.713 foto, bukan lapangan |
 | 42,2% | Ya | Baseline KMeans, 45 foto |
 | 71,1% | Ya, terbatas | Pilot 45 foto, belum holdout kuat |
 | 73,3% | Ya, terbatas | Mapping 14 warna, 45 foto |

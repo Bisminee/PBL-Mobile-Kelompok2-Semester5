@@ -1,0 +1,21 @@
+{
+  "source": "D:\\Kuliah\\Semester5\\PBL\\ml\\data\\raw\\fashion-products",
+  "seed": 42,
+  "max_per_class": 3000,
+  "valid_images": 44419,
+  "mapped_images": 41488,
+  "balanced_images": 18081,
+  "train": 12656,
+  "val": 2712,
+  "test": 2713,
+  "test_per_class": {
+    "accessories": 450,
+    "bag": 450,
+    "bottomwear": 412,
+    "footwear": 450,
+    "one piece": 74,
+    "other": 380,
+    "outerwear": 47,
+    "topwear": 450
+  }
+}

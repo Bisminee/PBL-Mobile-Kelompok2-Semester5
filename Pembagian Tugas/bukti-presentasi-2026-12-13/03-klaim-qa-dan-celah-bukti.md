@@ -13,7 +13,7 @@ yang belum punya bukti.
 | Admin Panel dihapus | `PRIMER` | test `profile_actions_test.dart`, PR #86 |
 | “Cara membaca” dihapus | `PRIMER` | test `outfit_detail_test.dart`, PR #88 |
 | Model 8 kelas terpasang | `PRIMER` | `raw/model-info.txt`, `labels.txt` |
-| Akurasi model 8 kelas | `BELUM` | metadata hanya paritas ekspor 6 sampel |
+| Akurasi model 8 kelas | `TERBATAS` | 87,43 persen pada 2.713 foto katalog; bukan lapangan |
 | Database dev v7 | `PRIMER` | `raw/database-summary.txt` |
 | Database v9 aktif di APK | `TIDAK BERLAKU` | v9 hanya branch lokal |
 | Multi-item v9 aktif di APK | `TIDAK BERLAKU` | hanya branch lokal |
@@ -132,8 +132,9 @@ Ini bukan kegagalan upload.
 
 ### Klasifikasi 8 kelas
 
-Belum ada laporan evaluasi model 8 kelas yang terpasang. Angka 94,34 persen
-tidak boleh dipakai untuk model ini.
+Model 8 kelas sudah diuji pada test set katalog: accuracy 87,43 persen,
+macro F1 79,65 persen, top-3 98,12 persen, 2.713 foto. Hasil ini bukan bukti
+performa foto lapangan. Angka 94,34 persen tetap hanya untuk model 9 kelas lama.
 
 ### Segmenter
 
@@ -187,7 +188,7 @@ Bukti yang siap:
 
 Bukti yang belum siap:
 
-- kualitas model 8 kelas;
+- performa model 8 kelas pada foto lapangan;
 - penulisan Firestore;
 - preferensi offline/online di perangkat;
 - segmenter;

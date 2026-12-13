@@ -1,0 +1,2091 @@
+{
+  "task": "M6.4 pencocokan jenis pakaian",
+  "generated": "2026-12-13",
+  "script": "ml/scripts/15_eval_pencocokan_jenis.py",
+  "model": "assets\\models\\yolo11n_cls.tflite",
+  "labels": [
+    "accessories",
+    "bag",
+    "bottomwear",
+    "footwear",
+    "one piece",
+    "other",
+    "outerwear",
+    "topwear"
+  ],
+  "preprocessing": "tiruan preprocessForModel: EXIF, resize sisi pendek 224 nearest, center crop, 0..1, NCHW",
+  "n_foto": 2713,
+  "n_per_kelas": {
+    "accessories": 450,
+    "bag": 450,
+    "bottomwear": 412,
+    "footwear": 450,
+    "one piece": 74,
+    "other": 380,
+    "outerwear": 47,
+    "topwear": 450
+  },
+  "accuracy": 0.8743088831551787,
+  "macro_f1": 0.7964695081259584,
+  "top3_accuracy": 0.9812016218208626,
+  "ambang_aplikasi": {
+    "threshold": 0.7,
+    "pakaian_lolos_ambang": 0.8748392627518217,
+    "akurasi_pakaian_yang_lolos": 0.9235668789808917,
+    "pakaian_salah_tapi_yakin": 156,
+    "bukan_pakaian_tertolak": 0.9342105263157895
+  },
+  "ambang_penerimaan": {
+    "accuracy": 0.8,
+    "macro_f1": 0.75
+  },
+  "lulus": true,
+  "salah_prediksi": [
+    {
+      "file": "accessories\\11142.jpg",
+      "truth": "accessories",
+      "pred": "bottomwear",
+      "conf": 0.4574986696243286
+    },
+    {
+      "file": "accessories\\11158.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9629403948783875
+    },
+    {
+      "file": "accessories\\11159.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.5017764568328857
+    },
+    {
+      "file": "accessories\\12452.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9999997615814209
+    },
+    {
+      "file": "accessories\\14163.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.8450168371200562
+    },
+    {
+      "file": "accessories\\16536.jpg",
+      "truth": "accessories",
+      "pred": "bottomwear",
+      "conf": 0.8512540459632874
+    },
+    {
+      "file": "accessories\\21015.jpg",
+      "truth": "accessories",
+      "pred": "bag",
+      "conf": 0.8851025104522705
+    },
+    {
+      "file": "accessories\\21810.jpg",
+      "truth": "accessories",
+      "pred": "footwear",
+      "conf": 0.8587126731872559
+    },
+    {
+      "file": "accessories\\25074.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.8685810565948486
+    },
+    {
+      "file": "accessories\\29505.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.680613100528717
+    },
+    {
+      "file": "accessories\\29978.jpg",
+      "truth": "accessories",
+      "pred": "one piece",
+      "conf": 0.8901618123054504
+    },
+    {
+      "file": "accessories\\31075.jpg",
+      "truth": "accessories",
+      "pred": "one piece",
+      "conf": 0.9168793559074402
+    },
+    {
+      "file": "accessories\\31717.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.6082223057746887
+    },
+    {
+      "file": "accessories\\35092.jpg",
+      "truth": "accessories",
+      "pred": "one piece",
+      "conf": 0.8153460025787354
+    },
+    {
+      "file": "accessories\\35304.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9969106316566467
+    },
+    {
+      "file": "accessories\\35333.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9982953667640686
+    },
+    {
+      "file": "accessories\\36354.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.8146235346794128
+    },
+    {
+      "file": "accessories\\36649.jpg",
+      "truth": "accessories",
+      "pred": "bottomwear",
+      "conf": 0.9973166584968567
+    },
+    {
+      "file": "accessories\\47995.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.8982699513435364
+    },
+    {
+      "file": "accessories\\48678.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9044176936149597
+    },
+    {
+      "file": "accessories\\48785.jpg",
+      "truth": "accessories",
+      "pred": "topwear",
+      "conf": 0.26495885848999023
+    },
+    {
+      "file": "accessories\\48861.jpg",
+      "truth": "accessories",
+      "pred": "one piece",
+      "conf": 0.5547970533370972
+    },
+    {
+      "file": "accessories\\48886.jpg",
+      "truth": "accessories",
+      "pred": "topwear",
+      "conf": 0.38368508219718933
+    },
+    {
+      "file": "accessories\\48990.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.996206521987915
+    },
+    {
+      "file": "accessories\\48994.jpg",
+      "truth": "accessories",
+      "pred": "bottomwear",
+      "conf": 0.7094092965126038
+    },
+    {
+      "file": "accessories\\49688.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.733414351940155
+    },
+    {
+      "file": "accessories\\49732.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.7410643100738525
+    },
+    {
+      "file": "accessories\\49741.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.6659331917762756
+    },
+    {
+      "file": "accessories\\52214.jpg",
+      "truth": "accessories",
+      "pred": "outerwear",
+      "conf": 0.47525569796562195
+    },
+    {
+      "file": "accessories\\52862.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.5066659450531006
+    },
+    {
+      "file": "accessories\\53098.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9999920129776001
+    },
+    {
+      "file": "accessories\\56207.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.8718754053115845
+    },
+    {
+      "file": "accessories\\58117.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.835861086845398
+    },
+    {
+      "file": "accessories\\58834.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9725349545478821
+    },
+    {
+      "file": "accessories\\58917.jpg",
+      "truth": "accessories",
+      "pred": "other",
+      "conf": 0.9796978235244751
+    },
+    {
+      "file": "accessories\\59902.jpg",
+      "truth": "accessories",
+      "pred": "topwear",
+      "conf": 0.8440958857536316
+    },
+    {
+      "file": "accessories\\9352.jpg",
+      "truth": "accessories",
+      "pred": "outerwear",
+      "conf": 0.547882080078125
+    },
+    {
+      "file": "bag\\15291.jpg",
+      "truth": "bag",
+      "pred": "other",
+      "conf": 0.7555438280105591
+    },
+    {
+      "file": "bag\\1623.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.936570405960083
+    },
+    {
+      "file": "bag\\1648.jpg",
+      "truth": "bag",
+      "pred": "bottomwear",
+      "conf": 0.6154698729515076
+    },
+    {
+      "file": "bag\\16755.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9525213837623596
+    },
+    {
+      "file": "bag\\1697.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.46017947793006897
+    },
+    {
+      "file": "bag\\17118.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9189893007278442
+    },
+    {
+      "file": "bag\\17143.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6425653696060181
+    },
+    {
+      "file": "bag\\18428.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9961826205253601
+    },
+    {
+      "file": "bag\\1927.jpg",
+      "truth": "bag",
+      "pred": "outerwear",
+      "conf": 0.9841611981391907
+    },
+    {
+      "file": "bag\\20848.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6091037392616272
+    },
+    {
+      "file": "bag\\21969.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9557287693023682
+    },
+    {
+      "file": "bag\\24327.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.8681995272636414
+    },
+    {
+      "file": "bag\\25114.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9737643599510193
+    },
+    {
+      "file": "bag\\25206.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6667512059211731
+    },
+    {
+      "file": "bag\\25874.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9128836393356323
+    },
+    {
+      "file": "bag\\27045.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6331669092178345
+    },
+    {
+      "file": "bag\\31911.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.46191951632499695
+    },
+    {
+      "file": "bag\\31984.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5765373706817627
+    },
+    {
+      "file": "bag\\33366.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.727843165397644
+    },
+    {
+      "file": "bag\\33735.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9863278865814209
+    },
+    {
+      "file": "bag\\34467.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9745420217514038
+    },
+    {
+      "file": "bag\\35142.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9843305945396423
+    },
+    {
+      "file": "bag\\35208.jpg",
+      "truth": "bag",
+      "pred": "other",
+      "conf": 0.713516116142273
+    },
+    {
+      "file": "bag\\36657.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9677468538284302
+    },
+    {
+      "file": "bag\\36660.jpg",
+      "truth": "bag",
+      "pred": "topwear",
+      "conf": 0.4187052547931671
+    },
+    {
+      "file": "bag\\36680.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9810101389884949
+    },
+    {
+      "file": "bag\\36974.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5242280960083008
+    },
+    {
+      "file": "bag\\36983.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9960158467292786
+    },
+    {
+      "file": "bag\\37226.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6259252429008484
+    },
+    {
+      "file": "bag\\37672.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.691641092300415
+    },
+    {
+      "file": "bag\\37951.jpg",
+      "truth": "bag",
+      "pred": "other",
+      "conf": 0.9301351308822632
+    },
+    {
+      "file": "bag\\38432.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9570102095603943
+    },
+    {
+      "file": "bag\\39506.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.4513014853000641
+    },
+    {
+      "file": "bag\\39931.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9599539041519165
+    },
+    {
+      "file": "bag\\39932.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5532728433609009
+    },
+    {
+      "file": "bag\\40762.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5360701084136963
+    },
+    {
+      "file": "bag\\42049.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9081857800483704
+    },
+    {
+      "file": "bag\\42849.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9369192123413086
+    },
+    {
+      "file": "bag\\42885.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6893425583839417
+    },
+    {
+      "file": "bag\\42889.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.8758959770202637
+    },
+    {
+      "file": "bag\\42890.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9892203211784363
+    },
+    {
+      "file": "bag\\42934.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5915520787239075
+    },
+    {
+      "file": "bag\\44661.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9154561161994934
+    },
+    {
+      "file": "bag\\4597.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9589397311210632
+    },
+    {
+      "file": "bag\\47288.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9810386896133423
+    },
+    {
+      "file": "bag\\47302.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9358759522438049
+    },
+    {
+      "file": "bag\\47329.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.8243562579154968
+    },
+    {
+      "file": "bag\\47330.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9431405663490295
+    },
+    {
+      "file": "bag\\47357.jpg",
+      "truth": "bag",
+      "pred": "other",
+      "conf": 0.945824146270752
+    },
+    {
+      "file": "bag\\47412.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.933324933052063
+    },
+    {
+      "file": "bag\\47957.jpg",
+      "truth": "bag",
+      "pred": "one piece",
+      "conf": 0.6060437560081482
+    },
+    {
+      "file": "bag\\47961.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.93777996301651
+    },
+    {
+      "file": "bag\\48352.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9008777737617493
+    },
+    {
+      "file": "bag\\51317.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9568420052528381
+    },
+    {
+      "file": "bag\\51951.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5487536191940308
+    },
+    {
+      "file": "bag\\53072.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.782964289188385
+    },
+    {
+      "file": "bag\\53073.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9740844964981079
+    },
+    {
+      "file": "bag\\53371.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6465945243835449
+    },
+    {
+      "file": "bag\\54813.jpg",
+      "truth": "bag",
+      "pred": "bottomwear",
+      "conf": 0.9999130964279175
+    },
+    {
+      "file": "bag\\58257.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9886994957923889
+    },
+    {
+      "file": "bag\\58925.jpg",
+      "truth": "bag",
+      "pred": "bottomwear",
+      "conf": 0.9769299030303955
+    },
+    {
+      "file": "bag\\6531.jpg",
+      "truth": "bag",
+      "pred": "bottomwear",
+      "conf": 0.48517388105392456
+    },
+    {
+      "file": "bag\\7063.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6425985097885132
+    },
+    {
+      "file": "bag\\7064.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9451023936271667
+    },
+    {
+      "file": "bag\\7118.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.6995585560798645
+    },
+    {
+      "file": "bag\\8243.jpg",
+      "truth": "bag",
+      "pred": "bottomwear",
+      "conf": 0.6336181163787842
+    },
+    {
+      "file": "bag\\8246.jpg",
+      "truth": "bag",
+      "pred": "bottomwear",
+      "conf": 0.7948930859565735
+    },
+    {
+      "file": "bag\\8248.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5313780903816223
+    },
+    {
+      "file": "bag\\8262.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.8381428718566895
+    },
+    {
+      "file": "bag\\8376.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9149628281593323
+    },
+    {
+      "file": "bag\\8514.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.9225348234176636
+    },
+    {
+      "file": "bag\\9440.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5068468451499939
+    },
+    {
+      "file": "bag\\9496.jpg",
+      "truth": "bag",
+      "pred": "accessories",
+      "conf": 0.5448059439659119
+    },
+    {
+      "file": "bottomwear\\11345.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.5340969562530518
+    },
+    {
+      "file": "bottomwear\\13255.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.5044283270835876
+    },
+    {
+      "file": "bottomwear\\1799.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.4961998760700226
+    },
+    {
+      "file": "bottomwear\\18181.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.8637193441390991
+    },
+    {
+      "file": "bottomwear\\23401.jpg",
+      "truth": "bottomwear",
+      "pred": "topwear",
+      "conf": 0.3037046492099762
+    },
+    {
+      "file": "bottomwear\\26323.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.5966706275939941
+    },
+    {
+      "file": "bottomwear\\39011.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.9807630777359009
+    },
+    {
+      "file": "bottomwear\\3911.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.8472774028778076
+    },
+    {
+      "file": "bottomwear\\39321.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.8825724720954895
+    },
+    {
+      "file": "bottomwear\\41961.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.5232487916946411
+    },
+    {
+      "file": "bottomwear\\46835.jpg",
+      "truth": "bottomwear",
+      "pred": "other",
+      "conf": 0.5859267711639404
+    },
+    {
+      "file": "bottomwear\\50378.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.39222922921180725
+    },
+    {
+      "file": "bottomwear\\50962.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.5874965786933899
+    },
+    {
+      "file": "bottomwear\\6862.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.6856899857521057
+    },
+    {
+      "file": "bottomwear\\8493.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.5929707288742065
+    },
+    {
+      "file": "bottomwear\\9685.jpg",
+      "truth": "bottomwear",
+      "pred": "accessories",
+      "conf": 0.456472247838974
+    },
+    {
+      "file": "footwear\\10035.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.7400413155555725
+    },
+    {
+      "file": "footwear\\13086.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.9928030371665955
+    },
+    {
+      "file": "footwear\\13370.jpg",
+      "truth": "footwear",
+      "pred": "bottomwear",
+      "conf": 0.4710707664489746
+    },
+    {
+      "file": "footwear\\1587.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.6331398487091064
+    },
+    {
+      "file": "footwear\\15870.jpg",
+      "truth": "footwear",
+      "pred": "bottomwear",
+      "conf": 0.4032677114009857
+    },
+    {
+      "file": "footwear\\2474.jpg",
+      "truth": "footwear",
+      "pred": "bottomwear",
+      "conf": 0.520673930644989
+    },
+    {
+      "file": "footwear\\2507.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.4141187369823456
+    },
+    {
+      "file": "footwear\\26685.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.5912445783615112
+    },
+    {
+      "file": "footwear\\2967.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.7528514862060547
+    },
+    {
+      "file": "footwear\\32833.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.7435323596000671
+    },
+    {
+      "file": "footwear\\32837.jpg",
+      "truth": "footwear",
+      "pred": "other",
+      "conf": 0.5424793362617493
+    },
+    {
+      "file": "footwear\\3370.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.4541248679161072
+    },
+    {
+      "file": "footwear\\3653.jpg",
+      "truth": "footwear",
+      "pred": "outerwear",
+      "conf": 0.797888457775116
+    },
+    {
+      "file": "footwear\\3660.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.6925432085990906
+    },
+    {
+      "file": "footwear\\43957.jpg",
+      "truth": "footwear",
+      "pred": "bag",
+      "conf": 0.6315820217132568
+    },
+    {
+      "file": "footwear\\4476.jpg",
+      "truth": "footwear",
+      "pred": "other",
+      "conf": 0.42624789476394653
+    },
+    {
+      "file": "footwear\\45343.jpg",
+      "truth": "footwear",
+      "pred": "topwear",
+      "conf": 0.726157546043396
+    },
+    {
+      "file": "footwear\\46597.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.6717981100082397
+    },
+    {
+      "file": "footwear\\47170.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.4981456995010376
+    },
+    {
+      "file": "footwear\\53379.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.6618892550468445
+    },
+    {
+      "file": "footwear\\5343.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.5943303108215332
+    },
+    {
+      "file": "footwear\\5358.jpg",
+      "truth": "footwear",
+      "pred": "accessories",
+      "conf": 0.8515405058860779
+    },
+    {
+      "file": "footwear\\9433.jpg",
+      "truth": "footwear",
+      "pred": "bottomwear",
+      "conf": 0.634598433971405
+    },
+    {
+      "file": "one piece\\10360.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.6195202469825745
+    },
+    {
+      "file": "one piece\\18755.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.619719386100769
+    },
+    {
+      "file": "one piece\\26928.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9744714498519897
+    },
+    {
+      "file": "one piece\\2697.jpg",
+      "truth": "one piece",
+      "pred": "bag",
+      "conf": 0.6473868489265442
+    },
+    {
+      "file": "one piece\\31124.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.6254335641860962
+    },
+    {
+      "file": "one piece\\32576.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9788922071456909
+    },
+    {
+      "file": "one piece\\32577.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.40699127316474915
+    },
+    {
+      "file": "one piece\\33199.jpg",
+      "truth": "one piece",
+      "pred": "other",
+      "conf": 0.6298215985298157
+    },
+    {
+      "file": "one piece\\34167.jpg",
+      "truth": "one piece",
+      "pred": "bottomwear",
+      "conf": 0.7546812891960144
+    },
+    {
+      "file": "one piece\\34578.jpg",
+      "truth": "one piece",
+      "pred": "other",
+      "conf": 0.6631682515144348
+    },
+    {
+      "file": "one piece\\34591.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.4946556091308594
+    },
+    {
+      "file": "one piece\\34598.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.864739179611206
+    },
+    {
+      "file": "one piece\\35989.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9865900278091431
+    },
+    {
+      "file": "one piece\\38838.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.40906664729118347
+    },
+    {
+      "file": "one piece\\38843.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.8778082132339478
+    },
+    {
+      "file": "one piece\\38844.jpg",
+      "truth": "one piece",
+      "pred": "other",
+      "conf": 0.7433203458786011
+    },
+    {
+      "file": "one piece\\38846.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.8112565279006958
+    },
+    {
+      "file": "one piece\\39227.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9282205104827881
+    },
+    {
+      "file": "one piece\\39233.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.6012032628059387
+    },
+    {
+      "file": "one piece\\41141.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.5370044112205505
+    },
+    {
+      "file": "one piece\\41563.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.8681142330169678
+    },
+    {
+      "file": "one piece\\43510.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.7832695245742798
+    },
+    {
+      "file": "one piece\\43513.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.8378709554672241
+    },
+    {
+      "file": "one piece\\43515.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.4553159475326538
+    },
+    {
+      "file": "one piece\\43643.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.7483891844749451
+    },
+    {
+      "file": "one piece\\43645.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9338463544845581
+    },
+    {
+      "file": "one piece\\43646.jpg",
+      "truth": "one piece",
+      "pred": "other",
+      "conf": 0.5287711024284363
+    },
+    {
+      "file": "one piece\\43655.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.619766891002655
+    },
+    {
+      "file": "one piece\\43659.jpg",
+      "truth": "one piece",
+      "pred": "outerwear",
+      "conf": 0.844211757183075
+    },
+    {
+      "file": "one piece\\43678.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.9890149235725403
+    },
+    {
+      "file": "one piece\\44687.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.39242708683013916
+    },
+    {
+      "file": "one piece\\44688.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.7069944739341736
+    },
+    {
+      "file": "one piece\\46277.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.9800289869308472
+    },
+    {
+      "file": "one piece\\46285.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.4240932762622833
+    },
+    {
+      "file": "one piece\\47661.jpg",
+      "truth": "one piece",
+      "pred": "other",
+      "conf": 0.42855551838874817
+    },
+    {
+      "file": "one piece\\49633.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.5200741291046143
+    },
+    {
+      "file": "one piece\\51465.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.9573437571525574
+    },
+    {
+      "file": "one piece\\52124.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.9779880046844482
+    },
+    {
+      "file": "one piece\\52155.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.6873066425323486
+    },
+    {
+      "file": "one piece\\54990.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9720536470413208
+    },
+    {
+      "file": "one piece\\57035.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.6463244557380676
+    },
+    {
+      "file": "one piece\\57999.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.5116925239562988
+    },
+    {
+      "file": "one piece\\58501.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.6129776835441589
+    },
+    {
+      "file": "one piece\\58510.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.9028306603431702
+    },
+    {
+      "file": "one piece\\59876.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9149565696716309
+    },
+    {
+      "file": "one piece\\59908.jpg",
+      "truth": "one piece",
+      "pred": "other",
+      "conf": 0.9267141222953796
+    },
+    {
+      "file": "one piece\\59980.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.3526982069015503
+    },
+    {
+      "file": "one piece\\59982.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.7941511869430542
+    },
+    {
+      "file": "one piece\\59991.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.43854615092277527
+    },
+    {
+      "file": "one piece\\6885.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.7082914113998413
+    },
+    {
+      "file": "one piece\\8482.jpg",
+      "truth": "one piece",
+      "pred": "accessories",
+      "conf": 0.9707272052764893
+    },
+    {
+      "file": "one piece\\8485.jpg",
+      "truth": "one piece",
+      "pred": "topwear",
+      "conf": 0.6652405858039856
+    },
+    {
+      "file": "other\\10595.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9996333122253418
+    },
+    {
+      "file": "other\\15658.jpg",
+      "truth": "other",
+      "pred": "bag",
+      "conf": 0.9485305547714233
+    },
+    {
+      "file": "other\\16937.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9868300557136536
+    },
+    {
+      "file": "other\\16943.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9869692325592041
+    },
+    {
+      "file": "other\\25981.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8112576007843018
+    },
+    {
+      "file": "other\\29981.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9983382225036621
+    },
+    {
+      "file": "other\\29990.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9885609745979309
+    },
+    {
+      "file": "other\\4013.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9152326583862305
+    },
+    {
+      "file": "other\\43124.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9886611700057983
+    },
+    {
+      "file": "other\\43286.jpg",
+      "truth": "other",
+      "pred": "bag",
+      "conf": 0.9792447090148926
+    },
+    {
+      "file": "other\\44963.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9738725423812866
+    },
+    {
+      "file": "other\\45301.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9997243285179138
+    },
+    {
+      "file": "other\\49078.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.4970625042915344
+    },
+    {
+      "file": "other\\49111.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8333427309989929
+    },
+    {
+      "file": "other\\49113.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8096409440040588
+    },
+    {
+      "file": "other\\49706.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9747104644775391
+    },
+    {
+      "file": "other\\50181.jpg",
+      "truth": "other",
+      "pred": "bag",
+      "conf": 0.9962732791900635
+    },
+    {
+      "file": "other\\51078.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.929919958114624
+    },
+    {
+      "file": "other\\51079.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.5904682278633118
+    },
+    {
+      "file": "other\\51088.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.5674346685409546
+    },
+    {
+      "file": "other\\51135.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9925597906112671
+    },
+    {
+      "file": "other\\52676.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9992528557777405
+    },
+    {
+      "file": "other\\53596.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8467641472816467
+    },
+    {
+      "file": "other\\53599.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8697517514228821
+    },
+    {
+      "file": "other\\53627.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.9612175226211548
+    },
+    {
+      "file": "other\\55083.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.5086207389831543
+    },
+    {
+      "file": "other\\55251.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8412944078445435
+    },
+    {
+      "file": "other\\55285.jpg",
+      "truth": "other",
+      "pred": "bag",
+      "conf": 0.552962064743042
+    },
+    {
+      "file": "other\\55513.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.8915198445320129
+    },
+    {
+      "file": "other\\56145.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.5866589546203613
+    },
+    {
+      "file": "other\\56425.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.5131837725639343
+    },
+    {
+      "file": "other\\57264.jpg",
+      "truth": "other",
+      "pred": "bag",
+      "conf": 0.9999998807907104
+    },
+    {
+      "file": "other\\8427.jpg",
+      "truth": "other",
+      "pred": "accessories",
+      "conf": 0.6760643720626831
+    },
+    {
+      "file": "outerwear\\1530.jpg",
+      "truth": "outerwear",
+      "pred": "accessories",
+      "conf": 0.8952161073684692
+    },
+    {
+      "file": "outerwear\\18512.jpg",
+      "truth": "outerwear",
+      "pred": "accessories",
+      "conf": 0.6620804667472839
+    },
+    {
+      "file": "outerwear\\19004.jpg",
+      "truth": "outerwear",
+      "pred": "accessories",
+      "conf": 0.6999882459640503
+    },
+    {
+      "file": "outerwear\\19334.jpg",
+      "truth": "outerwear",
+      "pred": "topwear",
+      "conf": 0.9958129525184631
+    },
+    {
+      "file": "outerwear\\19857.jpg",
+      "truth": "outerwear",
+      "pred": "accessories",
+      "conf": 0.8428415656089783
+    },
+    {
+      "file": "outerwear\\28540.jpg",
+      "truth": "outerwear",
+      "pred": "bag",
+      "conf": 0.32994285225868225
+    },
+    {
+      "file": "outerwear\\39496.jpg",
+      "truth": "outerwear",
+      "pred": "accessories",
+      "conf": 0.7242889404296875
+    },
+    {
+      "file": "outerwear\\44376.jpg",
+      "truth": "outerwear",
+      "pred": "topwear",
+      "conf": 0.6232163310050964
+    },
+    {
+      "file": "outerwear\\57068.jpg",
+      "truth": "outerwear",
+      "pred": "topwear",
+      "conf": 0.5862529277801514
+    },
+    {
+      "file": "outerwear\\57069.jpg",
+      "truth": "outerwear",
+      "pred": "topwear",
+      "conf": 0.886216402053833
+    },
+    {
+      "file": "outerwear\\57081.jpg",
+      "truth": "outerwear",
+      "pred": "topwear",
+      "conf": 0.5398738384246826
+    },
+    {
+      "file": "outerwear\\58507.jpg",
+      "truth": "outerwear",
+      "pred": "topwear",
+      "conf": 0.922071099281311
+    },
+    {
+      "file": "topwear\\11399.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5497097373008728
+    },
+    {
+      "file": "topwear\\11592.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9649032354354858
+    },
+    {
+      "file": "topwear\\11622.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.8297833204269409
+    },
+    {
+      "file": "topwear\\11625.jpg",
+      "truth": "topwear",
+      "pred": "other",
+      "conf": 0.4357301890850067
+    },
+    {
+      "file": "topwear\\12059.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.3343178927898407
+    },
+    {
+      "file": "topwear\\12531.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5514785647392273
+    },
+    {
+      "file": "topwear\\12607.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7151833176612854
+    },
+    {
+      "file": "topwear\\12774.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.8146101832389832
+    },
+    {
+      "file": "topwear\\12916.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.6571119427680969
+    },
+    {
+      "file": "topwear\\14717.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.312054842710495
+    },
+    {
+      "file": "topwear\\16502.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.6454728841781616
+    },
+    {
+      "file": "topwear\\18738.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.4596603810787201
+    },
+    {
+      "file": "topwear\\19069.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5681667327880859
+    },
+    {
+      "file": "topwear\\19080.jpg",
+      "truth": "topwear",
+      "pred": "other",
+      "conf": 0.43618977069854736
+    },
+    {
+      "file": "topwear\\19610.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5318843126296997
+    },
+    {
+      "file": "topwear\\19753.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5520692467689514
+    },
+    {
+      "file": "topwear\\19811.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.6250069737434387
+    },
+    {
+      "file": "topwear\\19853.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5433012843132019
+    },
+    {
+      "file": "topwear\\20097.jpg",
+      "truth": "topwear",
+      "pred": "other",
+      "conf": 0.5364946722984314
+    },
+    {
+      "file": "topwear\\20241.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.4107147753238678
+    },
+    {
+      "file": "topwear\\2097.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.9621936082839966
+    },
+    {
+      "file": "topwear\\21136.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7604301571846008
+    },
+    {
+      "file": "topwear\\22045.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5084065198898315
+    },
+    {
+      "file": "topwear\\22325.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.9726751446723938
+    },
+    {
+      "file": "topwear\\22365.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.9562618136405945
+    },
+    {
+      "file": "topwear\\23142.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.4287269115447998
+    },
+    {
+      "file": "topwear\\23226.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.3561728298664093
+    },
+    {
+      "file": "topwear\\23441.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5437788963317871
+    },
+    {
+      "file": "topwear\\23668.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.997408926486969
+    },
+    {
+      "file": "topwear\\24356.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.6455672383308411
+    },
+    {
+      "file": "topwear\\24923.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.4979987144470215
+    },
+    {
+      "file": "topwear\\27285.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9007081985473633
+    },
+    {
+      "file": "topwear\\27287.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.6517349481582642
+    },
+    {
+      "file": "topwear\\28706.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5493194460868835
+    },
+    {
+      "file": "topwear\\2947.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9890977144241333
+    },
+    {
+      "file": "topwear\\2986.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5521485805511475
+    },
+    {
+      "file": "topwear\\30600.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.38121455907821655
+    },
+    {
+      "file": "topwear\\30874.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.42628178000450134
+    },
+    {
+      "file": "topwear\\30878.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.909548819065094
+    },
+    {
+      "file": "topwear\\30938.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.7720713019371033
+    },
+    {
+      "file": "topwear\\31236.jpg",
+      "truth": "topwear",
+      "pred": "bottomwear",
+      "conf": 0.7918822765350342
+    },
+    {
+      "file": "topwear\\31611.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7389655709266663
+    },
+    {
+      "file": "topwear\\31612.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.46589788794517517
+    },
+    {
+      "file": "topwear\\31782.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5865299105644226
+    },
+    {
+      "file": "topwear\\32240.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5689245462417603
+    },
+    {
+      "file": "topwear\\33250.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.8344318866729736
+    },
+    {
+      "file": "topwear\\35050.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.606723964214325
+    },
+    {
+      "file": "topwear\\3680.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.7344517111778259
+    },
+    {
+      "file": "topwear\\36814.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9789032936096191
+    },
+    {
+      "file": "topwear\\40408.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9235795736312866
+    },
+    {
+      "file": "topwear\\40655.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.8567685484886169
+    },
+    {
+      "file": "topwear\\4161.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5108133554458618
+    },
+    {
+      "file": "topwear\\41800.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5382937788963318
+    },
+    {
+      "file": "topwear\\42671.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.4624166488647461
+    },
+    {
+      "file": "topwear\\44656.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7941829562187195
+    },
+    {
+      "file": "topwear\\44928.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7583853602409363
+    },
+    {
+      "file": "topwear\\46282.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5531370639801025
+    },
+    {
+      "file": "topwear\\46379.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.8295177817344666
+    },
+    {
+      "file": "topwear\\48418.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5872513055801392
+    },
+    {
+      "file": "topwear\\48507.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.990761935710907
+    },
+    {
+      "file": "topwear\\48518.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5999162793159485
+    },
+    {
+      "file": "topwear\\4877.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5291851162910461
+    },
+    {
+      "file": "topwear\\4962.jpg",
+      "truth": "topwear",
+      "pred": "one piece",
+      "conf": 0.6195477247238159
+    },
+    {
+      "file": "topwear\\49637.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.647553026676178
+    },
+    {
+      "file": "topwear\\49660.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.8152045607566833
+    },
+    {
+      "file": "topwear\\5123.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.6904256343841553
+    },
+    {
+      "file": "topwear\\5142.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5759162306785583
+    },
+    {
+      "file": "topwear\\51420.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.500562310218811
+    },
+    {
+      "file": "topwear\\5167.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.4571857154369354
+    },
+    {
+      "file": "topwear\\54891.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.7329595685005188
+    },
+    {
+      "file": "topwear\\57029.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.543467104434967
+    },
+    {
+      "file": "topwear\\57129.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.678244411945343
+    },
+    {
+      "file": "topwear\\57149.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.6413172483444214
+    },
+    {
+      "file": "topwear\\5743.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5088958740234375
+    },
+    {
+      "file": "topwear\\57442.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9938032627105713
+    },
+    {
+      "file": "topwear\\5794.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.8560420870780945
+    },
+    {
+      "file": "topwear\\58770.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.761633038520813
+    },
+    {
+      "file": "topwear\\6052.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5495442748069763
+    },
+    {
+      "file": "topwear\\6488.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.5241711139678955
+    },
+    {
+      "file": "topwear\\6711.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9116571545600891
+    },
+    {
+      "file": "topwear\\6769.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.43770748376846313
+    },
+    {
+      "file": "topwear\\6793.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7096591591835022
+    },
+    {
+      "file": "topwear\\6881.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9591564536094666
+    },
+    {
+      "file": "topwear\\6997.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.6483650803565979
+    },
+    {
+      "file": "topwear\\7019.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.4223869740962982
+    },
+    {
+      "file": "topwear\\7196.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.7716079950332642
+    },
+    {
+      "file": "topwear\\7452.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.7286787033081055
+    },
+    {
+      "file": "topwear\\7453.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.9578301906585693
+    },
+    {
+      "file": "topwear\\8435.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.8538368344306946
+    },
+    {
+      "file": "topwear\\8472.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5749702453613281
+    },
+    {
+      "file": "topwear\\8613.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7294498682022095
+    },
+    {
+      "file": "topwear\\9265.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7921620011329651
+    },
+    {
+      "file": "topwear\\9622.jpg",
+      "truth": "topwear",
+      "pred": "accessories",
+      "conf": 0.5923882126808167
+    },
+    {
+      "file": "topwear\\9642.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7081859707832336
+    },
+    {
+      "file": "topwear\\9806.jpg",
+      "truth": "topwear",
+      "pred": "outerwear",
+      "conf": 0.7377691864967346
+    }
+  ]
+}

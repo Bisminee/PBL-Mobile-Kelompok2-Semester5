@@ -1,0 +1,29 @@
+M6.4 pencocokan jenis pakaian - 2026-12-13
+Model: assets\models\yolo11n_cls.tflite
+Foto: 2713
+
+              precision    recall  f1-score   support
+
+ accessories     0.6804    0.9178    0.7815       450
+         bag     0.9767    0.8378    0.9019       450
+  bottomwear     0.9612    0.9612    0.9612       412
+    footwear     0.9977    0.9489    0.9727       450
+   one piece     0.7857    0.2973    0.4314        74
+       other     0.8875    0.9132    0.9001       380
+   outerwear     0.4667    0.7447    0.5738        47
+     topwear     0.9197    0.7889    0.8493       450
+
+    accuracy                         0.8743      2713
+   macro avg     0.8344    0.8012    0.7965      2713
+weighted avg     0.8927    0.8743    0.8752      2713
+
+Accuracy           : 0.8743 (minimal 0.8)
+Macro F1           : 0.7965 (minimal 0.75)
+Top-3 accuracy     : 0.9812
+Status             : LULUS
+
+Ambang aplikasi 0.70:
+  pakaian_lolos_ambang: 0.8748392627518217
+  akurasi_pakaian_yang_lolos: 0.9235668789808917
+  pakaian_salah_tapi_yakin: 156
+  bukan_pakaian_tertolak: 0.9342105263157895
