@@ -1,0 +1,13 @@
+sha256=a88b36cde7d63ebe7aa7f9c30bb4a0a0d6b4d2340ad52d2fc39f3a213b11c896
+user_version=7
+wardrobe_item=30
+outfit=6
+outfit_item=12
+recommendation_history=7
+recommendation_history_item=14
+ml_pair_score=51352
+ml_formality=1596
+ml_style=4788
+ref_color=19
+foreign_key_check=[]
+integrity_check=('ok',)

@@ -1,0 +1,3 @@
+model_bytes=6184812
+model_sha256=f87ee277f7bb4aa403a3f9ca5c2c3a16d79e887d2e0ab1b50cbe894a9ee9def7
+labels=accessories,bag,bottomwear,footwear,one piece,other,outerwear,topwear

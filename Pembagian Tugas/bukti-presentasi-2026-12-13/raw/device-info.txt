@@ -1,0 +1,5 @@
+﻿model=SM-A325F
+android=13
+sdk=33
+version=    versionCode=2019 minSdk=24 targetSdk=36
+pid=12860
