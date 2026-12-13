@@ -1,28 +1,39 @@
+import 'dart:io' show File;
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../config/app_routes.dart';
-import '../../config/app_text_styles.dart';
+import '../../models/scan_source.dart';
+import '../../services/app_settings_service.dart';
+import '../../services/camera_error.dart';
 import '../../services/camera_service.dart';
+import '../../services/photo_intake.dart';
 import '../../widgets/scan/camera_controls.dart';
+import '../../widgets/scan/camera_error_panel.dart';
 import '../../widgets/scan/camera_overlay.dart';
+import 'gallery_pick.dart';
 
 /// Layar kamera. Tampilan dari desain Sera-Z; logika kamera (inisialisasi,
 /// lifecycle, ganti kamera, ambil foto, penanganan error) dari versi `lib`.
-class CameraScreen extends StatefulWidget {
+class CameraScreen extends ConsumerStatefulWidget {
   const CameraScreen({super.key});
 
   @override
-  State<CameraScreen> createState() => _CameraScreenState();
+  ConsumerState<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraScreenState extends State<CameraScreen>
+class _CameraScreenState extends ConsumerState<CameraScreen>
     with WidgetsBindingObserver {
   CameraController? _controller;
   int _cameraIndex = 0;
   bool _isInitializing = false;
+  bool _isProcessing = false;
   String? _errorMessage;
+  bool _permissionDenied = false;
+  FlashMode _flashMode = FlashMode.off;
 
   List<CameraDescription> get _cameras => CameraService.cameras;
 
@@ -30,7 +41,8 @@ class _CameraScreenState extends State<CameraScreen>
     final controller = _controller;
     return controller != null &&
         controller.value.isInitialized &&
-        !_isInitializing;
+        !_isInitializing &&
+        !_isProcessing;
   }
 
   @override
@@ -38,7 +50,7 @@ class _CameraScreenState extends State<CameraScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (_cameras.isEmpty) {
-      _errorMessage = 'No camera was found on this device.';
+      _errorMessage = 'Kamera tidak ditemukan di perangkat ini.';
     } else {
       _initializeCamera(_cameras[_cameraIndex]);
     }
@@ -71,6 +83,7 @@ class _CameraScreenState extends State<CameraScreen>
       setState(() {
         _isInitializing = true;
         _errorMessage = null;
+        _permissionDenied = false;
       });
     }
 
@@ -84,8 +97,11 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       await controller.initialize();
       _controller = controller;
+      await _applyFlashMode(controller, _flashMode);
     } on CameraException catch (e) {
-      _errorMessage = _describeError(e);
+      final error = describeCameraError(e);
+      _errorMessage = error.message;
+      _permissionDenied = error.permissionDenied;
     }
 
     if (mounted) {
@@ -93,24 +109,85 @@ class _CameraScreenState extends State<CameraScreen>
     }
   }
 
+  /// Pratinjau menggantikan halaman kamera, bukan ditumpuk di atasnya.
+  /// Dengan begitu controller lama benar-benar dibuang dan tombol Ambil Ulang
+  /// selalu membuka instance kamera baru.
+  void _openPreview(String path, ScanSource source) {
+    context.pushReplacement(
+      AppRoutes.cameraPreview,
+      extra: PreviewArgs(path, source),
+    );
+  }
+
   Future<void> _takePicture() async {
     final controller = _controller;
     if (controller == null ||
         !controller.value.isInitialized ||
-        controller.value.isTakingPicture) {
+        controller.value.isTakingPicture ||
+        _isProcessing) {
       return;
     }
 
+    setState(() => _isProcessing = true);
     try {
       final XFile file = await controller.takePicture();
+      final bytes = await File(file.path).readAsBytes();
+      final path = await PhotoIntake.prepare(bytes, prefix: 'camera');
       if (!mounted) return;
+      if (path == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Foto tidak bisa dibaca. Coba lagi.')),
+        );
+        return;
+      }
       // Foto baru ditambahkan ke lemari setelah dikonfirmasi di halaman
       // pratinjau ("Gunakan Foto"); "Ambil Ulang" kembali ke sini.
-      context.push(AppRoutes.cameraPreview, extra: file.path);
+      _openPreview(path, ScanSource.camera);
     } on CameraException catch (e) {
       if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(describeCameraError(e).message)));
+    } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_describeError(e))),
+        const SnackBar(content: Text('Foto tidak bisa dibaca. Coba lagi.')),
+      );
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
+  }
+
+  /// Flash tidak tersedia di semua kamera (mis. kamera depan). Kegagalan
+  /// pengaturan flash tidak boleh membuat preview kamera ikut gagal.
+  Future<bool> _applyFlashMode(
+    CameraController controller,
+    FlashMode mode,
+  ) async {
+    try {
+      await controller.setFlashMode(mode);
+      return true;
+    } on CameraException {
+      return false;
+    }
+  }
+
+  Future<void> _cycleFlash() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    final next = switch (_flashMode) {
+      FlashMode.off => FlashMode.auto,
+      FlashMode.auto => FlashMode.always,
+      _ => FlashMode.off,
+    };
+    final ok = await _applyFlashMode(controller, next);
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _flashMode = next);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Flash tidak tersedia di kamera ini.')),
       );
     }
   }
@@ -121,16 +198,29 @@ class _CameraScreenState extends State<CameraScreen>
     await _initializeCamera(_cameras[_cameraIndex]);
   }
 
-  String _describeError(CameraException e) {
-    switch (e.code) {
-      case 'CameraAccessDenied':
-      case 'CameraAccessDeniedWithoutPrompt':
-        return 'Camera permission was denied. Please allow it in settings.';
-      case 'CameraAccessRestricted':
-        return 'Camera access is restricted on this device.';
-      default:
-        return 'Camera error: ${e.description ?? e.code}';
+  /// Membuka galeri lalu lanjut ke pratinjau. Batal memilih tetap di kamera.
+  Future<void> _openGallery() async {
+    if (_isProcessing) return;
+    setState(() => _isProcessing = true);
+    try {
+      final path = await pickGalleryPhoto(context, ref);
+      if (!mounted || path == null) return;
+      _openPreview(path, ScanSource.gallery);
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
     }
+  }
+
+  Future<void> _openSettings() async {
+    final opened = await AppSettingsService.open();
+    if (!mounted || opened) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Pengaturan aplikasi tidak bisa dibuka di perangkat ini.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -146,7 +236,11 @@ class _CameraScreenState extends State<CameraScreen>
                 Positioned.fill(child: _buildPreview()),
                 SafeArea(
                   bottom: false,
-                  child: CameraOverlay(onClose: () => context.pop()),
+                  child: CameraOverlay(
+                    onClose: () => context.pop(),
+                    flashMode: _flashMode,
+                    onFlash: _cycleFlash,
+                  ),
                 ),
               ],
             ),
@@ -156,6 +250,7 @@ class _CameraScreenState extends State<CameraScreen>
             canSwitch: _cameras.length >= 2,
             onCapture: _takePicture,
             onSwitch: _switchCamera,
+            onGallery: _openGallery,
           ),
         ],
       ),
@@ -164,31 +259,13 @@ class _CameraScreenState extends State<CameraScreen>
 
   Widget _buildPreview() {
     if (_errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.no_photography, size: 64, color: Colors.white),
-              const SizedBox(height: 12),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.body.copyWith(color: Colors.white),
-              ),
-              if (_cameras.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                TextButton.icon(
-                  onPressed: () => _initializeCamera(_cameras[_cameraIndex]),
-                  icon: const Icon(Icons.refresh, color: Colors.white),
-                  label: const Text('Refresh',
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ],
-            ],
-          ),
-        ),
+      return CameraErrorPanel(
+        message: _errorMessage!,
+        showSettings: _permissionDenied,
+        onOpenSettings: _permissionDenied ? _openSettings : null,
+        onRefresh: _cameras.isEmpty
+            ? null
+            : () => _initializeCamera(_cameras[_cameraIndex]),
       );
     }
 
@@ -197,7 +274,8 @@ class _CameraScreenState extends State<CameraScreen>
         controller == null ||
         !controller.value.isInitialized) {
       return const Center(
-          child: CircularProgressIndicator(color: Colors.white));
+        child: CircularProgressIndicator(color: Colors.white),
+      );
     }
 
     // Read the real camera size (sensor preview size, in landscape
@@ -207,7 +285,9 @@ class _CameraScreenState extends State<CameraScreen>
     final bool isPortrait =
         MediaQuery.orientationOf(context) == Orientation.portrait;
     final double cameraAspect;
-    if (previewSize != null && previewSize.width > 0 && previewSize.height > 0) {
+    if (previewSize != null &&
+        previewSize.width > 0 &&
+        previewSize.height > 0) {
       cameraAspect = isPortrait
           ? previewSize.height / previewSize.width
           : previewSize.width / previewSize.height;

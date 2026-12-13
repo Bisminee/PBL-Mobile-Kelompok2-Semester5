@@ -7,35 +7,90 @@ import 'package:go_router/go_router.dart';
 
 import '../../config/app_routes.dart';
 import '../../config/app_text_styles.dart';
-import '../../models/garment.dart';
+import '../../models/crop_args.dart';
+import '../../models/scan_source.dart';
+import '../../services/image_crop.dart';
 import '../../services/providers.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/circle_icon_button.dart';
 import '../../widgets/common/clothing_thumb.dart';
 import '../../widgets/common/responsive.dart';
+import 'gallery_pick.dart';
 
-/// Pratinjau foto sebelum dipakai. "Gunakan Foto" menyimpannya ke lemari.
-class CameraPreviewScreen extends ConsumerWidget {
-  const CameraPreviewScreen({super.key, this.imagePath});
+/// Pratinjau foto sebelum dipakai. "Gunakan Foto" memulai analisis; foto baru
+/// masuk lemari setelah user menyimpan hasilnya di layar hasil deteksi.
+class CameraPreviewScreen extends ConsumerStatefulWidget {
+  const CameraPreviewScreen({
+    super.key,
+    this.imagePath,
+    this.source = ScanSource.camera,
+  });
 
-  /// Path foto dari kamera. Null jika dibuka tanpa foto (mis. tombol Galeri).
+  /// Path foto yang sudah disalin ke folder sementara aplikasi.
   final String? imagePath;
 
-  void _usePhoto(BuildContext context, WidgetRef ref) {
-    final path = imagePath;
-    if (path != null) {
-      // Placeholder attributes until Model 1 (type) and Module 2 (color) run.
-      ref.read(wardrobeProvider.notifier).add(
-            Garment(
-              id: DateTime.now().microsecondsSinceEpoch.toString(),
-              category: 'Atasan',
-              colorName: 'merah',
-              colorValue: const Color(0xFFB23A48),
-              imagePath: path,
-            ),
-          );
+  /// Asal foto. Menentukan label tombol kiri dan perilaku saat memilih ulang.
+  final ScanSource source;
+
+  @override
+  ConsumerState<CameraPreviewScreen> createState() =>
+      _CameraPreviewScreenState();
+}
+
+class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen> {
+  late String? _path = widget.imagePath;
+  late String? _originalPath = widget.imagePath;
+  CropSpec? _spec;
+  bool _picking = false;
+
+  Future<void> _usePhoto() async {
+    final path = _path;
+    if (path == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ambil foto pakaian terlebih dahulu.')),
+      );
+      return;
     }
+    ref.read(scanSessionProvider.notifier).start(path, source: widget.source);
     context.pushReplacement(AppRoutes.analyzing);
+  }
+
+  Future<void> _retake() async {
+    if (widget.source != ScanSource.gallery) {
+      // Kamera sudah diganti oleh halaman pratinjau, jadi buat instance baru.
+      context.pushReplacement(AppRoutes.camera);
+      return;
+    }
+    if (_picking) return;
+    setState(() => _picking = true);
+    try {
+      final path = await pickGalleryPhoto(context, ref);
+      if (path != null && mounted) {
+        setState(() {
+          _path = path;
+          _originalPath = path;
+          _spec = null;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
+  /// Membuka crop manual. Tersedia untuk foto kamera maupun galeri agar user
+  /// bisa memvalidasi area pakaian sebelum analisis.
+  Future<void> _adjust() async {
+    final original = _originalPath;
+    if (original == null || _picking) return;
+    final outcome = await context.push<CropOutcome>(
+      AppRoutes.cropPhoto,
+      extra: CropArgs(originalPath: original, initialSpec: _spec),
+    );
+    if (outcome == null || !mounted) return;
+    setState(() {
+      _path = outcome.path;
+      _spec = outcome.spec;
+    });
   }
 
   Widget _photo(String path) {
@@ -47,10 +102,8 @@ class CameraPreviewScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final path = imagePath;
-    final fileName =
-        path == null ? 'IMG_0927 · 3024×4032' : path.split(RegExp(r'[\\/]')).last;
+  Widget build(BuildContext context) {
+    final path = _path;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -74,8 +127,10 @@ class CameraPreviewScreen extends ConsumerWidget {
                         onPressed: () => context.pop(),
                       ),
                     ),
-                    Text('Pratinjau',
-                        style: AppTextStyles.title.copyWith(color: Colors.white)),
+                    Text(
+                      'Pratinjau',
+                      style: AppTextStyles.title.copyWith(color: Colors.white),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 28),
@@ -103,49 +158,47 @@ class CameraPreviewScreen extends ConsumerWidget {
                                 ),
                         ),
                       ),
-                      Positioned(
-                        bottom: 16,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                              color: const Color(0xFF6E6E73),
-                              borderRadius: BorderRadius.circular(16)),
-                          child: Text(fileName,
-                              style: AppTextStyles.mono(10, color: Colors.white, ls: 0.8)),
-                        ),
-                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: const [
-                    _Check('Cahaya cukup'),
-                    _Check('Fokus tajam'),
-                    _Check('1 pakaian'),
+                // TODO(kualitas-foto): chip "Cahaya cukup", "Fokus tajam", dan
+                // "1 pakaian" jangan ditampilkan dulu. Nanti nilainya diisi dari
+                // extractor warna, hasil deteksi pakaian, dan deteksi blur.
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: widget.source == ScanSource.gallery
+                            ? 'Pilih Ulang'
+                            : 'Ambil Ulang',
+                        style: AppButtonStyle.outlinedLight,
+                        horizontalPadding: 6,
+                        onPressed: _picking ? null : _retake,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AppButton(
+                        label: 'Sesuaikan',
+                        icon: Icons.crop,
+                        style: AppButtonStyle.outlinedLight,
+                        horizontalPadding: 6,
+                        onPressed: _picking ? null : _adjust,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AppButton(
+                        label: 'Gunakan Foto',
+                        style: AppButtonStyle.white,
+                        horizontalPadding: 6,
+                        onPressed: _usePhoto,
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 28),
-                Row(children: [
-                  Expanded(
-                    child: AppButton(
-                      label: 'Ambil Ulang',
-                      style: AppButtonStyle.outlined,
-                      onPressed: () => context.pop(),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AppButton(
-                      label: 'Gunakan Foto',
-                      style: AppButtonStyle.white,
-                      onPressed: () => _usePhoto(context, ref),
-                    ),
-                  ),
-                ]),
                 const SizedBox(height: 20),
               ],
             ),
@@ -154,23 +207,4 @@ class CameraPreviewScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Check extends StatelessWidget {
-  const _Check(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1D1D1F),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.check, size: 14, color: Colors.white),
-          const SizedBox(width: 6),
-          Text(text, style: AppTextStyles.labelBold.copyWith(color: Colors.white)),
-        ]),
-      );
 }

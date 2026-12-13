@@ -1,0 +1,8 @@
+accessories
+bag
+bottomwear
+footwear
+one piece
+other
+outerwear
+topwear

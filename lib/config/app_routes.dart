@@ -11,9 +11,12 @@ class AppRoutes {
   static const profile = '/profile';
   static const camera = '/camera';
   static const cameraPreview = '/camera-preview';
+  static const cropPhoto = '/crop-photo';
   static const analyzing = '/analyzing';
   static const detectionResult = '/detection-result';
   static const recommendation = '/recommendation';
+  static const savedOutfits = '/saved-outfits';
+  static const recommendationHistory = '/recommendation-history';
   static const detail = '/detail';
   static const clothingDetail = '/clothing-detail';
 }

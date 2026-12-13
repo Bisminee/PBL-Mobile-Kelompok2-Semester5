@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../config/app_colors.dart';
 import '../../config/app_routes.dart';
 import '../../config/app_text_styles.dart';
+import '../../services/onboarding_state.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/responsive.dart';
 import '../../widgets/onboarding/onboarding_illustrations.dart';
@@ -35,14 +36,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _next() {
     if (_isLast) {
-      context.go(AppRoutes.login);
+      _finish();
     } else {
       _controller.nextPage(
-          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 
-  void _skip() => context.go(AppRoutes.login);
+  void _skip() => _finish();
+
+  /// Onboarding cukup tampil sekali, baik diselesaikan maupun dilewati.
+  void _finish() {
+    markOnboardingDone();
+    context.go(AppRoutes.login);
+  }
 
   @override
   void dispose() {
@@ -66,8 +75,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     Text('0${_index + 1} / 03', style: AppTextStyles.mono(11)),
                     GestureDetector(
                       onTap: _skip,
-                      child: Text('Lewati',
-                          style: AppTextStyles.bodySecondary.copyWith(fontSize: 14)),
+                      child: Text(
+                        'Lewati',
+                        style: AppTextStyles.bodySecondary.copyWith(
+                          fontSize: 14,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -77,11 +90,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: PageView(
                   controller: _controller,
                   onPageChanged: (i) => setState(() => _index = i),
-                  children: List.generate(3, (i) => _OnboardingSlide(
-                        index: i,
-                        title: _titles[i],
-                        desc: _descs[i],
-                      )),
+                  children: List.generate(
+                    3,
+                    (i) => _OnboardingSlide(
+                      index: i,
+                      title: _titles[i],
+                      desc: _descs[i],
+                    ),
+                  ),
                 ),
               ),
               Padding(
@@ -108,7 +124,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingSlide extends StatelessWidget {
-  const _OnboardingSlide({required this.index, required this.title, required this.desc});
+  const _OnboardingSlide({
+    required this.index,
+    required this.title,
+    required this.desc,
+  });
 
   final int index;
   final String title;
@@ -144,7 +164,10 @@ class _OnboardingSlide extends StatelessWidget {
                 children: [
                   Text(title, style: AppTextStyles.h1),
                   const SizedBox(height: 12),
-                  Text(desc, style: AppTextStyles.bodySecondary.copyWith(fontSize: 15)),
+                  Text(
+                    desc,
+                    style: AppTextStyles.bodySecondary.copyWith(fontSize: 15),
+                  ),
                 ],
               ),
             ),

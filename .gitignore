@@ -47,7 +47,24 @@ app.*.map.json
 # Local project documentation (kept out of Git)
 /docs/
 
+# Wacana pribadi, sengaja tidak di-commit
+/ai-context/wacana-segmentasi-warna.md
+
 #context
 context
 proposal
 reference
+# Firebase credentials - jangan di-commit
+android/app/google-services.json
+
+# ML - dataset, hasil training, venv jangan di-commit
+ml/.venv/
+ml/data/
+ml/runs/
+ml/_cache/
+__pycache__/
+*.pt
+*.zip
+
+# Ultralytics run di root (artefak sementara)
+/runs/

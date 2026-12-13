@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../config/app_routes.dart';
 import '../../config/app_text_styles.dart';
-import '../../services/providers.dart';
 import '../../widgets/common/app_button.dart';
-import '../../widgets/common/app_text_field.dart';
 import '../../widgets/common/circle_icon_button.dart';
 import '../../widgets/common/responsive.dart';
 
@@ -34,44 +31,38 @@ class SignUpScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 Text('Buat akun', style: AppTextStyles.display),
                 const SizedBox(height: 10),
-                Text('Simpan lemarimu dan dapatkan\nrekomendasi yang personal.',
-                    style: AppTextStyles.bodySecondary),
-                const SizedBox(height: 24),
-                const AppTextField(label: 'Nama', hint: 'Nama lengkap'),
-                const SizedBox(height: 18),
-                const AppTextField(
-                    label: 'Email',
-                    hint: 'fala@email.com',
-                    keyboardType: TextInputType.emailAddress),
-                const SizedBox(height: 18),
-                const AppTextField(
-                  label: 'Password',
-                  hint: 'Buat password',
-                  isPassword: true,
-                  helper: 'Minimal 8 karakter, kombinasi huruf dan angka.',
+                Text(
+                  'Simpan lemarimu dan dapatkan\nrekomendasi yang personal.',
+                  style: AppTextStyles.bodySecondary,
                 ),
-                const SizedBox(height: 18),
-                const AppTextField(
-                    label: 'Konfirmasi Password',
-                    hint: 'Ulangi password',
-                    isPassword: true),
-                const SizedBox(height: 40),
+                const SizedBox(height: 12),
+                Text(
+                  'Pendaftaran email belum tersedia. Akun dibuat otomatis saat '
+                  'kamu masuk dengan Google di halaman Login.',
+                  style: AppTextStyles.bodySecondary,
+                ),
+                const SizedBox(height: 32),
                 AppButton(
-                  label: 'Daftar',
-                  onPressed: () {
-                    ref.read(authProvider.notifier).signIn();
-                    context.go(AppRoutes.home);
-                  },
+                  label: 'Kembali ke Login',
+                  onPressed: () => context.pop(),
                 ),
                 const SizedBox(height: 28),
                 Center(
                   child: GestureDetector(
                     onTap: () => context.pop(),
-                    child: Column(children: [
-                      Text('Sudah punya akun?', style: AppTextStyles.bodySecondary),
-                      const SizedBox(height: 2),
-                      Text('Masuk', style: AppTextStyles.labelBold.copyWith(fontSize: 14)),
-                    ]),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Sudah punya akun?',
+                          style: AppTextStyles.bodySecondary,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Masuk',
+                          style: AppTextStyles.labelBold.copyWith(fontSize: 14),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),

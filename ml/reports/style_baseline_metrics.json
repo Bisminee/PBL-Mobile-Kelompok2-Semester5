@@ -1,0 +1,102 @@
+{
+  "task": "M6.5b baseline style lookup",
+  "source": {
+    "dataset": "Fashion Product Images (Small)",
+    "url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "license": "MIT",
+    "label": "usage sebagai proksi style"
+  },
+  "mapping": {
+    "Casual": "casual",
+    "Sports": "sporty",
+    "Formal": "commuter",
+    "Smart Casual": "preppy",
+    "Party": "elegant"
+  },
+  "result": {
+    "sample_rows": 943,
+    "used_rows": 891,
+    "skipped": {
+      "anak": 28,
+      "articleType": 24
+    },
+    "top1": 0.1874,
+    "top3": 0.6184,
+    "macro_f1": 0.1542,
+    "per_class": {
+      "casual": {
+        "support": 273,
+        "precision": 0.2208,
+        "recall": 0.1868,
+        "f1": 0.2024
+      },
+      "commuter": {
+        "support": 290,
+        "precision": 0.4672,
+        "recall": 0.2207,
+        "f1": 0.2998
+      },
+      "elegant": {
+        "support": 22,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "preppy": {
+        "support": 21,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "sporty": {
+        "support": 285,
+        "precision": 0.5098,
+        "recall": 0.1825,
+        "f1": 0.2687
+      }
+    },
+    "confusion": {
+      "casual": {
+        "casual": 51,
+        "vintage": 35,
+        "sporty": 13,
+        "preppy": 9,
+        "minimalist": 83,
+        "streetwear": 48,
+        "commuter": 27,
+        "elegant": 7
+      },
+      "sporty": {
+        "casual": 26,
+        "streetwear": 90,
+        "sporty": 52,
+        "minimalist": 71,
+        "commuter": 21,
+        "elegant": 2,
+        "vintage": 22,
+        "preppy": 1
+      },
+      "commuter": {
+        "casual": 143,
+        "vintage": 39,
+        "elegant": 1,
+        "sporty": 36,
+        "commuter": 64,
+        "preppy": 6,
+        "minimalist": 1
+      },
+      "preppy": {
+        "commuter": 8,
+        "sporty": 1,
+        "casual": 9,
+        "vintage": 3
+      },
+      "elegant": {
+        "commuter": 17,
+        "minimalist": 1,
+        "casual": 2,
+        "preppy": 2
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ di tim boleh mengambil jobdesk mana pun selama **prasyaratnya sudah selesai**.
 Tugas hanya dibedakan menjadi **Independen** (tanpa prasyarat) dan **Dependen**
 (butuh prasyarat).
 
-Kode tugas (E1–E10) mengacu pada `context/feature-breakdown-id.md`.
+Kode tugas (E1–E10) mengacu pada `Pembagian Tugas/feature-breakdown-id.md`.
 
 ---
 
@@ -27,7 +27,8 @@ Kode tugas (E1–E10) mengacu pada `context/feature-breakdown-id.md`.
 2. Pilih tugas dengan label `independent` (bisa langsung) atau `dependent`
    (cek prasyarat dulu).
 3. Tulis nama kalian di kolom **Diambil oleh**.
-4. Kerjakan di **branch pribadi** kalian, commit, push, lalu buka PR.
+4. Buat **branch fitur dari `dev`**, kerjakan, commit, push, lalu buka PR ke
+   `dev`.
 5. Setelah PR digabung → tandai `done`.
 
 ### Legenda
@@ -55,7 +56,8 @@ Kode tugas (E1–E10) mengacu pada `context/feature-breakdown-id.md`.
 | E10.1 🟢 | Logbook mingguan + notulen | Dokumentasi | Tulis | 3 | Sedang | ____ |
 | E10.2 🟢 | Kumpulkan 150 foto lapangan | Dokumentasi | Dokumentasi | 2 | Sedang | ____ |
 
-**Subtotal independen: 13,5 ho** — boleh jalan semua di Minggu 1.
+**Subtotal independen tersisa: 12,0 ho** (E6.4 sudah selesai) — boleh jalan
+sekarang tanpa menunggu siapa pun.
 
 ---
 
@@ -180,6 +182,8 @@ utamakan agar cepat diambil di Minggu 1.
 | Independen | 8 | 13,5 ho |
 | Dependen | 40 | 64 ho |
 | **Total** | **48** | **77,5 ho** |
+| Sudah selesai | 1 (E6.4) | 1,5 ho |
+| **Tersisa** | **47** | **76,0 ho** |
 
 **Ketersediaan tim:** 5 orang × 10 minggu ≈ **50 orang-minggu**. Artinya beban
 perlu dibagi rata, dan tugas independen harus dikerjakan paralel sejak awal.
@@ -198,7 +202,7 @@ menentukan siapa mengambil apa.
 
 1. Berjalan di perangkat Android nyata lewat alur utama.
 2. Test terkait lulus (unit/widget/metrik model).
-3. Digabung lewat PR yang direview ke `main` (jangan push langsung ke `main`).
+3. Digabung lewat PR yang direview ke `dev` (jangan push langsung ke `dev`).
 4. Didokumentasikan di `docs/features/` (atau laporan ML untuk model).
 
 ## 9. Aturan Serah-Terima
@@ -208,3 +212,66 @@ menentukan siapa mengambil apa.
 - Penanggung fitur (E8) → penanggung QA (E9): serahkan APK yang bisa diuji.
 - Penanggung foto lapangan (E10.2) → penanggung uji ketahanan (E4.5): serahkan
   set foto **sebelum** pengujian.
+
+---
+
+## 10. Status per 2 November 2026
+
+Dokumen ini tetap tanpa pemilik tetap. Tabel di bawah mencatat kondisi terkini,
+bukan penugasan permanen. Pembagian per orang untuk minggu berjalan ada di
+`pembagian-tugas-minggu-6.md`.
+
+### 10.1 Status epic
+
+| Epic | Kondisi | Keterangan |
+|---|---|---|
+| E1 Fondasi Aplikasi | Selesai | Digabung lewat PR #1 dan #4 |
+| E2 Penyimpanan | Selesai sebagian | SQLite, CRUD lemari, simpan outfit, muat saat start (PR #13); riwayat rekomendasi dan test DAO menyusul |
+| E3 Autentikasi | Selesai | Login Google, profil Firestore, sesi, logout, hapus akun (PR #8–#12) |
+| E4 Model 1 | Selesai sebagian | Dataset 33.667 gambar, baseline 89,37 persen, YOLOv11n-cls 94,34 persen test (PR #6, #7); ekspor model sendiri belum |
+| E5 Modul warna | Sebagian | Ekstraksi warna dan unit test ada (PR #13); palet 14 warna dan test menyusul |
+| E6 Model 3 | Sebagian | E6.4 selesai; MLP dilatih pada data sintetis; metrik AUC belum dilaporkan |
+| E7 Integrasi | Sebagian | Loader TFLite, inferensi, dan mesin rekomendasi jalan (PR #13); fallback aturan dan latensi menyusul |
+| E8 Fitur aplikasi | Sebagian | Lemari, Home, Profil, Detail, simpan outfit jalan; Admin dan CRUD lengkap menyusul |
+| E9 QA | Sebagian | 39 test otomatis lulus; rencana uji formal belum disusun |
+| E10 Dokumentasi | Berjalan | Logbook minggu 1–5, laporan Milestone 1, model card |
+
+### 10.2 Sudah selesai dan terbukti
+
+| Tugas | Bukti |
+|---|---|
+| E1, E1 lanjutan | PR #1, PR #4, commit `5bbe1ac` |
+| E2.1–E2.3, E2.5 | PR #13, `local_db.dart`, `fashion_app.db` |
+| E3.1–E3.4 | PR #8–#12 |
+| E4.1–E4.5 | PR #6, PR #7, akurasi test 94,34 persen |
+| E6.4 | PR #2, 17 unit test |
+| E7.1–E7.4 | PR #13, `garment_classifier.dart`, `outfit_engine.dart` |
+| E8.2, E8.4, E8.7 | PR #13 dan layar Profil |
+
+### 10.3 Tugas tersisa
+
+| Tugas | Keterangan |
+|---|---|
+| E2.4 | Riwayat rekomendasi belum dicatat |
+| E2.6 | Unit test DAO belum ada |
+| E4.6 | Ekspor TFLite model sendiri gagal di Windows |
+| E5.3–E5.4 | Palet 14 warna dan test belum lengkap |
+| E6.5 | AUC dan precision@3 belum dilaporkan |
+| E7.5–E7.6 | Fallback aturan dan latensi belum |
+| E8.1, E8.6 | CRUD lemari belum lengkap, halaman Admin belum ada |
+| E9.1–E9.7 | Rencana uji dan eksekusi formal belum |
+| E10.2–E10.5 | Foto lapangan, kuesioner, laporan akhir, dokumentasi fitur |
+
+### 10.4 Kondisi branch dan PR
+
+| Branch | Kondisi |
+|---|---|
+| `main` | Stabil, `4082938`; tertinggal dari `origin/main` satu commit |
+| `dev` | Aktif, berisi seluruh pekerjaan sampai PR #14 |
+| `ml/model1-pipeline` | Branch lama, PR #3 ditutup |
+| `data-training` | Branch lama, PR #5 ditutup |
+| `pras` | Branch sampah, tidak berisi pekerjaan |
+
+Dua belas PR sudah digabung: #1, #2, #4, #6, #7, #8, #9, #10, #11, #12, #13, #14.
+
+**Jalur kritis saat ini:** `E4.6 → E7.5 → E8.1 → E9.1 → E9.2 → E10.4`.
