@@ -15,8 +15,8 @@ import '../../services/photo_intake.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/circle_icon_button.dart';
 
-/// Halaman crop manual untuk foto dari galeri. Rasio dikunci 1:1 agar area
-/// yang dilihat pengguna sama dengan input model.
+/// Halaman crop manual untuk foto dari galeri. Rasio 3:4 memberi ruang untuk
+/// celana panjang dan dress; model tetap memakai center crop persegi.
 class CropScreen extends StatefulWidget {
   const CropScreen({super.key, required this.args});
 
@@ -233,7 +233,7 @@ class _CropScreenState extends State<CropScreen> {
                         Crop(
                           image: image,
                           controller: _controller,
-                          aspectRatio: 1,
+                          aspectRatio: 3 / 4,
                           interactive: true,
                           baseColor: Colors.black,
                           maskColor: Colors.black54,
@@ -262,7 +262,7 @@ class _CropScreenState extends State<CropScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Geser dan cubit untuk mengatur area. Rasio 1:1.',
+              'Geser dan cubit untuk mengatur area. Rasio 3:4.',
               style: AppTextStyles.mono(10, color: Colors.white70),
             ),
             const SizedBox(height: 14),
