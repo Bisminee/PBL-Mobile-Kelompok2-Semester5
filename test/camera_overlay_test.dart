@@ -39,4 +39,21 @@ void main() {
     expect(find.byIcon(Icons.flash_auto), findsOneWidget);
     expect(find.bySemanticsLabel('Nyalakan flash terus'), findsOneWidget);
   });
+
+  testWidgets('menampilkan kotak panduan 3:4 di tengah', (tester) async {
+    await pumpOverlay(tester, mode: FlashMode.off, onFlash: () {});
+
+    final guide = find.byKey(const Key('camera-guide-box'));
+    expect(guide, findsOneWidget);
+
+    final boxSize = tester.getSize(guide);
+    expect(boxSize.height, greaterThan(boxSize.width));
+    expect(boxSize.width / boxSize.height, closeTo(3 / 4, 0.01));
+
+    final overlay = tester.getRect(find.byType(CameraOverlay));
+    final box = tester.getRect(guide);
+    expect(box.center.dx, closeTo(overlay.center.dx, 0.1));
+
+    expect(find.text('Letakkan pakaian di dalam kotak'), findsOneWidget);
+  });
 }
