@@ -495,15 +495,6 @@ class _ColorTab extends StatelessWidget {
         const SizedBox(height: 6),
         _ColorRow('Atasan', o.top),
         _ColorRow('Bawahan', o.bottom),
-        const SizedBox(height: 22),
-        Text('Cara membaca', style: AppTextStyles.h3),
-        const SizedBox(height: 6),
-        Text(
-          'Harmoni dihitung dari jarak hue dan kecerahan kedua warna (CIELCh). '
-          'Warna diambil dari piksel foto saat pemindaian; item tanpa foto '
-          'memakai warna baku keluarganya.',
-          style: AppTextStyles.bodySecondary.copyWith(fontSize: 13),
-        ),
       ],
     );
   }

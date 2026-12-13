@@ -58,4 +58,28 @@ void main() {
     expect(parsed, isNotNull);
     expect(parsed!.data['schema_version'], 1);
   });
+
+  test('preferensi kosong tidak dianggap data untuk diunggah', () {
+    expect(UserPreferences.empty().hasData, isFalse);
+    expect(
+      UserPreferences.shouldUpload(UserPreferences.empty(), null),
+      isFalse,
+    );
+  });
+
+  test('preferensi lokal yang lebih baru layak diunggah', () {
+    final local = UserPreferences({
+      'preferred_colors': ['black'],
+      'updated_at': '2026-12-13T10:00:00Z',
+    });
+    final remote = UserPreferences({
+      'preferred_colors': ['blue'],
+      'updated_at': '2026-12-12T10:00:00Z',
+    });
+
+    expect(local.hasData, isTrue);
+    expect(UserPreferences.shouldUpload(local, null), isTrue);
+    expect(UserPreferences.shouldUpload(local, remote), isTrue);
+    expect(UserPreferences.shouldUpload(remote, local), isFalse);
+  });
 }
