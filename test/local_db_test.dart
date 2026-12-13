@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sera_z/models/garment_labels.dart';
+import 'package:sera_z/services/color_family.dart';
 import 'package:sera_z/services/local_db.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -388,6 +389,32 @@ void main() {
       expect(gaya, isNotEmpty);
       final prob = gaya.map((r) => r['prob'] as double).toList();
       expect(prob, [...prob]..sort((a, b) => b.compareTo(a)));
+    });
+
+    test('setiap kelas model dapat style untuk 16 keluarga warna', () async {
+      const labels = [
+        'topwear',
+        'bottomwear',
+        'one piece',
+        'outerwear',
+        'accessories',
+        'footwear',
+        'bag',
+      ];
+
+      for (final label in labels) {
+        final jenis = granularTypeOf(label)!;
+        for (final warna in ColorFamily.values) {
+          final gaya = await dao.predictStyles(
+            jenis,
+            warna.key,
+            'unisex',
+            'adult',
+          );
+
+          expect(gaya, hasLength(3), reason: '$label/${warna.key}');
+        }
+      }
     });
 
     test('recommendForSlot kosong bila belum ada item terpilih', () async {
