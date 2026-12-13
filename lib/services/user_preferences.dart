@@ -83,6 +83,25 @@ class UserPreferences {
 
   String? get updatedAt => data['updated_at'] as String?;
 
+  /// Preferensi kosong tetap dibuat oleh [UserPreferences.derive], tetapi
+  /// tidak perlu diunggah atau diberi notifikasi offline.
+  bool get hasData {
+    final colors = data['preferred_colors'];
+    final styles = data['preferred_styles'];
+    final slots = data['preferred_slots'];
+    return (colors is List && colors.isNotEmpty) ||
+        (styles is List && styles.isNotEmpty) ||
+        (slots is List && slots.isNotEmpty) ||
+        data['preferred_formality'] is String;
+  }
+
+  /// True bila preferensi lokal lebih baru daripada salinan cloud.
+  static bool shouldUpload(UserPreferences? local, UserPreferences? remote) {
+    if (local == null || !local.hasData) return false;
+    if (remote == null) return true;
+    return local.isNewerThan(remote);
+  }
+
   bool isNewerThan(UserPreferences? other) {
     if (other == null) return true;
     final a = DateTime.tryParse(updatedAt ?? '');
@@ -98,6 +117,41 @@ class UserPreferenceService {
 
   final LocalDb _db;
   final UserRepository _repo;
+
+  /// True bila perangkat punya metadata preferensi yang bermakna.
+  Future<bool> hasLocalData(String uid) async {
+    final local = UserPreferences.fromJson(
+      await _db.preference(UserPreferences.localKey, ownerUid: uid),
+    );
+    return local?.hasData ?? false;
+  }
+
+  /// Mengunggah preferensi lokal bila lebih baru dari salinan cloud.
+  ///
+  /// Mengembalikan true hanya bila ada penulisan cloud yang dilakukan.
+  Future<bool> uploadPending(String uid) async {
+    final local = UserPreferences.fromJson(
+      await _db.preference(UserPreferences.localKey, ownerUid: uid),
+    );
+    if (local == null || !local.hasData) return false;
+
+    UserPreferences? remote;
+    var cloudRead = false;
+    try {
+      final cloud = await _repo.loadPreferences(uid);
+      remote = cloud.isEmpty ? null : UserPreferences(cloud);
+      cloudRead = true;
+    } catch (_) {
+      // Bila cloud tidak bisa dibaca, tetap coba unggah sumber lokal.
+    }
+
+    if (cloudRead && !UserPreferences.shouldUpload(local, remote)) {
+      return false;
+    }
+
+    await _repo.savePreferences(uid, local.data);
+    return true;
+  }
 
   Future<UserPreferences> load(String uid) async {
     final local = UserPreferences.fromJson(

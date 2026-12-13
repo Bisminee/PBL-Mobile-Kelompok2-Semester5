@@ -9,6 +9,7 @@ import '../../models/garment.dart';
 import '../../models/garment_labels.dart';
 import '../../models/scan_source.dart';
 import '../../services/home_summary.dart';
+import '../../services/network_check.dart';
 import '../../services/providers.dart';
 import '../../services/recommender.dart';
 import '../../widgets/common/garment_photo.dart';
@@ -29,11 +30,57 @@ Future<void> _openGallery(BuildContext context, WidgetRef ref) async {
 }
 
 /// Tab Home: sapaan, banner foto pakaian, ringkasan lemari, dan rekomendasi.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const _offlinePreferenceMessage =
+      'Perlu Tersambung Internet Untuk Menyimpan Preferensi';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncPreferences());
+  }
+
+  /// Cek koneksi sekali saat Home dibuka. Bila online, unggah preferensi
+  /// lokal yang lebih baru; bila offline, beri tahu pengguna.
+  Future<void> _syncPreferences() async {
+    try {
+      final uid = ref.read(activeUidProvider);
+      if (uid == null || uid == 'mode-uji') return;
+
+      final service = ref.read(userPreferenceServiceProvider);
+      final hasLocal = await service.hasLocalData(uid);
+      final online = await hasInternetConnection();
+      if (!mounted) return;
+
+      if (!online) {
+        if (hasLocal) _showOfflinePreferenceMessage();
+        return;
+      }
+      if (!hasLocal) return;
+
+      final uploaded = await service.uploadPending(uid);
+      if (uploaded && mounted) ref.invalidate(userPreferencesProvider);
+    } catch (error) {
+      debugPrint('Sinkron preferensi saat startup gagal: $error');
+    }
+  }
+
+  void _showOfflinePreferenceMessage() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text(_offlinePreferenceMessage)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Tablet / laptop: daftar horizontal diganti grid yang membungkus ke bawah,
     // karena mouse/trackpad kurang nyaman untuk scroll horizontal.
     final wide = context.isMediumUp;
