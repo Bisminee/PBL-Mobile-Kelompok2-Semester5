@@ -302,20 +302,6 @@ Catatan:
 
 ---
 
-## 6. Kendala per Anak (Dikosongi)
-
-Diisi oleh masing-masing anggota. Jangan diisi oleh PM.
-
-| Anggota | Kendala | Dampak | Rencana perbaikan | Tanggal diisi |
-|---|---|---|---|---|
-| Bisma Adhiaksa |  |  |  |  |
-| Abim Mustawa |  |  |  |  |
-| Ahmad Falahi |  |  |  |  |
-| Faatihurrizki Prasojo |  |  |  |  |
-| Izza Dhafira Fanani |  |  |  |  |
-
----
-
 ## Ringkasan Akhir
 
 ```text
