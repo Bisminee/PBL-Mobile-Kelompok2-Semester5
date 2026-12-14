@@ -1,9 +1,9 @@
-# Logbook Mingguan â€” Sera-Z
+# Logbook Mingguan - Sera-Z
 
-**Proyek:** Sera-Z â€” Aplikasi Rekomendasi Kombinasi Gaya Pakaian Berbasis Machine Learning
-**Tim:** Bisma Adhiaksa (PM & QA) Â· Abim Mustawa (Mobile Dev) Â· Ahmad Falahi (ML Eng) Â· Faatihurrizki Prasojo (ML Eng) Â· Izza Dhafira Fanani (Sekretaris/Dokumentator)
-**Mata kuliah:** Pemrograman Mobile Â· Pembelajaran Mesin Â· Penjaminan Mutu Perangkat Lunak (TI-3D)
-**Periode:** 28 September â€“ 4 Desember 2026 (10 minggu)
+**Proyek:** Sera-Z - Aplikasi Rekomendasi Kombinasi Gaya Pakaian Berbasis Machine Learning
+**Tim:** Bisma Adhiaksa (PM & QA) - Abim Mustawa (Mobile Dev) - Ahmad Falahi (ML Eng) - Faatihurrizki Prasojo (ML Eng) - Izza Dhafira Fanani (Sekretaris/Dokumentator)
+**Mata kuliah:** Pemrograman Mobile - Pembelajaran Mesin - Penjaminan Mutu Perangkat Lunak (TI-3D)
+**Periode:** 24 Agustus - 13 Desember 2026 (16 minggu akademik)
 
 ---
 
@@ -12,31 +12,68 @@
 - Isi **setiap minggu**, jangan menumpuk di akhir.
 - Kolom **Bukti/Link** diisi tautan commit, PR, dokumen, atau foto kegiatan.
 - Format tanggal: `28 Sep`.
-- Status mingguan: Selesai Â· Berjalan Â· Belum mulai.
+- Status mingguan: Selesai - Berjalan - Belum mulai.
 
 ---
 
 ## Ringkasan Mingguan
 
-| Minggu | Periode | Fokus | Status |
-|--------|---------|-------|--------|
-| 1 | 28 Sep â€“ 4 Okt | Fondasi aplikasi (E1): navigasi, layar, state, kamera, dokumentasi | Selesai |
-| 2 | 5 â€“ 11 Okt | Logika harmoni warna (E6.4), alur Pull Request | Selesai |
-| 3 | 12 â€“ 18 Okt | Pipeline Model 1 (PR #3), kualitas UI, keputusan lisensi dataset, persiapan E4.1 | Selesai |
-| 4 | 19 â€“ 25 Okt | Susulan jalur ML (E4.1â€“E4.3) + evaluasi/ekspor Model 1, warna, penyimpanan, login | Selesai |
-| 5 | 26 Okt â€“ 1 Nov | Latih YOLOv11n-cls, palet warna, MLP Model 3, profil & sesi, UI lemari | Selesai |
-| 6 | 2 â€“ 8 Nov | Integrasi SQLite dan TFLite, auth, palet warna, QA plan | Selesai |
-| 7 | 9 â€“ 15 Nov | Galeri dan crop, penutupan PR fitur, review ML, lanjutan E4.6 | Berjalan |
-| 8 | 16 â€“ 22 Nov | Ranking + explainability, tab Detail, pengujian fungsional, konsolidasi evaluasi, draf laporan M1 | Belum |
-| 9 | 23 â€“ 29 Nov | | Belum |
-| 10 | 30 Nov â€“ 6 Des | | Belum |
+| Minggu akademik | Tanggal | Minggu proyek | Fokus | Commit dev | Status |
+|---:|---|---:|---|---:|---|
+| 1 | 24-30 Agu | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 2 | 31 Agu-6 Sep | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 3 | 7-13 Sep | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 4 | 14-20 Sep | - | Commit pertama, kamera, router, Riverpod | 2 | Selesai |
+| 5 | 21-27 Sep | - | Fondasi aplikasi, task breakdown, README branch | 3 | Selesai |
+| 6 | 28 Sep-4 Okt | 1 | Tidak ada commit baru; fondasi sudah dikerjakan minggu 4-5 | 0 | Selesai |
+| 7 | 5-11 Okt | 2 | Harmoni warna dan pengujian awal | 11 | Selesai |
+| 8 | 12-18 Okt | 3 | Pipeline Model 1, kualitas UI, lisensi dataset | 13 | Selesai |
+| 9 | 19-25 Okt | 4 | Laporan Milestone 1 | 0 | Laporan selesai |
+| 10 | 26 Okt-1 Nov | 5 | Dataset, latihan model, autentikasi | 31 | Selesai |
+| 11 | 2-8 Nov | 6 | Integrasi SQLite, TFLite, fitur | 27 | Selesai sebagian |
+| 12 | 9-15 Nov | 7 | Penutupan PR, galeri, crop, outfit | 46 | Selesai sebagian |
+| 13 | 16-22 Nov | 8 | QA, fitur, publikasi status | 22 | Selesai sebagian |
+| 14 | 23-29 Nov | 9 | QA lanjutan dan persiapan laporan | 31 | Selesai sebagian |
+| 15 | 30 Nov-6 Des | 10 | Freeze, build, demo | 6 | Tidak sesuai target |
+| 16 | 7-13 Des | 11 | Perbaikan akhir, PR #73-#88, merge ke main | 41 | Selesai |
 
-Catatan: minggu 6 proyek sama dengan minggu 11 akademik (2â€“8 November 2026).
-Minggu 7 proyek sama dengan minggu 12 akademik (9â€“15 November 2026).
+Catatan:
+
+- Penomoran yang benar adalah **minggu akademik 1-16**.
+- Logbook lama memakai minggu proyek 1-10; minggu proyek 1 sama dengan minggu akademik 6.
+- Bagian rinci di bawah sudah diberi label akademik dan label proyek agar tidak ambigu.
+- Commit 14 Desember berada di minggu akademik 17 dan hanya berisi dokumen/merge akhir.
 
 ---
 
-## Minggu 1 â€” 28 Sep s.d. 4 Okt 2026
+## Minggu 1-3 Akademik - 24 Agustus-13 September 2026
+
+**Status:** Tidak ada pekerjaan proyek.
+**Fokus:** Belum ada commit Sera-Z.
+
+---
+
+## Minggu 4 Akademik - 14-20 September 2026
+
+**Status:** Selesai.
+**Fokus:** Commit pertama dan fondasi awal.
+
+- 20 Sep: `first commit`.
+- 20 Sep: kamera, `go_router`, layar, Riverpod, dan alur awal.
+
+---
+
+## Minggu 5 Akademik - 21-27 September 2026
+
+**Status:** Selesai.
+**Fokus:** Fondasi aplikasi dan pembagian tugas.
+
+- 22 Sep: merge fondasi aplikasi.
+- 22 Sep: task breakdown dan README aturan branch.
+
+---
+
+## Minggu 6 Akademik (Minggu 1 Proyek) - 28 Sep s.d. 4 Okt 2026
 
 **Status:** Selesai
 **Fokus:** Membangun fondasi aplikasi (Epic E1) dan menyiapkan dokumentasi serta pembagian tugas.
@@ -60,7 +97,7 @@ Minggu 7 proyek sama dengan minggu 12 akademik (9â€“15 November 2026).
 
 ---
 
-## Minggu 2 â€” 5 s.d. 11 Okt 2026
+## Minggu 7 Akademik (Minggu 2 Proyek) - 5 s.d. 11 Okt 2026
 
 **Status:** Berjalan
 **Fokus:** Mengerjakan tugas independen pertama (logika harmoni warna), membuka alur Pull Request, dan memperbarui dokumentasi.
@@ -80,7 +117,7 @@ Minggu 7 proyek sama dengan minggu 12 akademik (9â€“15 November 2026).
 
 ---
 
-## Minggu 3 â€” 12 s.d. 18 Okt 2026
+## Minggu 8 Akademik (Minggu 3 Proyek) - 12 s.d. 18 Okt 2026
 
 **Status:** Berjalan
 **Fokus:** Pipeline Model 1 (PR #3), perbaikan kualitas UI (responsive layout), keputusan lisensi dataset, dan persiapan E4.1 (dataset + EDA).
@@ -101,7 +138,7 @@ Minggu 7 proyek sama dengan minggu 12 akademik (9â€“15 November 2026).
 
 ---
 
-## Minggu 4 â€” 19 s.d. 25 Okt 2026
+## Minggu 9 Akademik (Minggu 4 Proyek) - 19 s.d. 25 Okt 2026
 
 **Status:** Selesai (dokumen)
 **Fokus:** Menyusun laporan kemajuan Milestone 1 dan merapikan dokumen pendukung.
@@ -119,7 +156,7 @@ Tidak ada perubahan kode pada minggu ini.
 
 ---
 
-## Minggu 5 â€” 26 Okt s.d. 1 Nov 2026
+## Minggu 10 Akademik (Minggu 5 Proyek) - 26 Okt s.d. 1 Nov 2026
 
 **Status:** Berjalan
 **Fokus:** Menyiapkan dataset dan Model 1, lalu menyelesaikan autentikasi mobile.
@@ -147,7 +184,7 @@ akun dan sudah tergabung di `dev`; enam PR digabung dan integrasi `dev` lulus
 
 ---
 
-## Minggu 6 â€” 2 s.d. 8 Nov 2026
+## Minggu 11 Akademik (Minggu 6 Proyek) - 2 s.d. 8 Nov 2026
 
 **Status:** Berjalan
 **Fokus:** Integrasi, penyelesaian fitur, dan persiapan QA.
@@ -174,7 +211,7 @@ Rencana QA dengan 34 test case juga sudah disusun.
 
 ---
 
-## Minggu 7 - 9 s.d. 15 Nov 2026 (minggu 12 akademik)
+## Minggu 12 Akademik (Minggu 7 Proyek) - 9 s.d. 15 Nov 2026
 
 **Status:** Berjalan
 **Fokus:** Integrasi galeri dan crop, penutupan PR fitur, review PR ML, dan perbaikan model.
@@ -208,7 +245,7 @@ preprocessing aplikasi.
 
 ---
 
-## Minggu 8 â€” 16 s.d. 22 Nov 2026
+## Minggu 13 Akademik (Minggu 8 Proyek) - 16 s.d. 22 Nov 2026
 
 **Status:** Rencana (diperbarui saat minggu berjalan)
 **Fokus:** Penutupan Milestone 1: pengujian fungsional, konsolidasi evaluasi, dan draf laporan.
@@ -223,7 +260,7 @@ preprocessing aplikasi.
 
 ---
 
-## Minggu 9 â€” 23 s.d. 29 Nov 2026
+## Minggu 14 Akademik (Minggu 9 Proyek) - 23 s.d. 29 Nov 2026
 
 **Status:** Belum mulai
 **Fokus:**
@@ -238,7 +275,7 @@ preprocessing aplikasi.
 
 ---
 
-## Minggu 10 â€” 30 Nov s.d. 6 Des 2026
+## Minggu 15 Akademik (Minggu 10 Proyek) - 30 Nov s.d. 6 Des 2026
 
 **Status:** Belum mulai
 **Fokus:**
@@ -250,4 +287,15 @@ preprocessing aplikasi.
 **Ringkasan capaian:**
 
 **Kendala terbuka:**
+
+
+## Minggu 16 Akademik (Minggu 11 Proyek) - 7-13 Desember 2026
+
+**Status:** Selesai.
+**Fokus:** Perbaikan akhir, PR #73-#88, dan merge ke main.
+
+- 8 Des: PR #73 edit profil dan aksi outfit.
+- 10-12 Des: evaluasi model, MLP, perbaikan formalitas/style, onboarding, login, dan hapus akun.
+- 13 Des: PR #75-#88; merge `dev` ke `main` lewat PR #91.
+- 14 Des: dokumen dan merge #89-#91 di luar jadwal 16 minggu.
 

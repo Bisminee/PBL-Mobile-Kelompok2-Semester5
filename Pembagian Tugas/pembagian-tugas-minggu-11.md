@@ -1,5 +1,7 @@
 # Pembagian Tugas Minggu 11 â€” Sera-Z
 
+> Catatan penomoran: judul Minggu 11 memakai minggu akademik. Ini setara minggu proyek 6.
+
 Tim Sera-Z Â· Kelas TI-3D Â· Semester 5
 Periode: **2 â€“ 8 November 2026**
 Disusun: 4 November 2026

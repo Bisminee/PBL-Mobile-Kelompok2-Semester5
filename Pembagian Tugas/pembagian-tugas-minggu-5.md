@@ -1,5 +1,7 @@
 # Daftar Kerja Minggu 5 — Sera-Z
 
+> Catatan penomoran: nama file ini memakai minggu proyek 5. Periode 27 Oktober-1 November 2026 adalah minggu akademik 10.
+
 Tim Sera-Z · Kelas TI-3D · Semester 5
 Periode: **27 Oktober – 1 November 2026**
 Disusun: 27 Oktober 2026

@@ -1,5 +1,7 @@
 # Daftar Kerja ML Minggu 5 — Sera-Z
 
+> Catatan penomoran: nama file ini memakai label lama. Periode 2-4 November 2026 berada di minggu akademik 11.
+
 Tim Sera-Z · Kelas TI-3D · Semester 5
 Periode: **2 – 4 November 2026**
 Disusun: 27 Oktober 2026
