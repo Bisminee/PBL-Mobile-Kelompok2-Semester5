@@ -1,5 +1,7 @@
 # Jobdesk per Anggota – Minggu 11
 
+> Catatan penomoran: judul Minggu 11 memakai minggu akademik. Ini setara minggu proyek 6.
+
 Diperbarui: 9 November 2026
 Periode: **2 – 8 November 2026**
 Status terakhir: **9 November 2026**

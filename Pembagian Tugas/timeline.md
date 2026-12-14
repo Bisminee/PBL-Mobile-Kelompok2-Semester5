@@ -1,158 +1,139 @@
-# Sera-Z — Timeline Proyek (10 Minggu)
+# Sera-Z — Timeline Proyek (16 Minggu Akademik)
 
-Periode: **28 September 2026 – 6 Desember 2026**
-Diperbarui: **9 November 2026** (awal minggu 7 proyek / minggu 12 akademik)
-Estimasi dalam jam-orang (ho). Kode tugas mengacu pada
-`feature-breakdown-id.md`.
+Periode: **24 Agustus 2026 – 13 Desember 2026**
 
-Dokumen ini menggantikan jadwal lama yang menganggap E4.1 selesai di Minggu 1.
-Jadwal di bawah sudah disesuaikan dengan kondisi nyata: dataset belum diunduh,
-PR #3 belum direview, dan integrasi belum bisa dimulai.
+Diperbarui: **14 Desember 2026**
 
----
+Dokumen ini memakai **minggu akademik 1–16**. Project Sera-Z mulai menghasilkan
+commit pada minggu akademik 4. Tiga minggu pertama tidak memiliki commit proyek.
+Kolom "minggu proyek" hanya dipakai agar dokumen lama tetap bisa dibaca.
 
-## 1. Ringkasan status
+## 1. Cara membaca penomoran
 
-| Area | Kondisi per 9 November 2026 |
+| Istilah | Arti |
 |---|---|
-| Fondasi aplikasi (E1) | Selesai, PR #1 dan #4 |
-| Aturan harmoni (E6.4) | Selesai, PR #2 |
-| Dataset dan Model 1 | Selesai, PR #6 dan #7; akurasi test 94,34 persen |
-| Penyimpanan (E2) | Sebagian, PR #13 dan #25; riwayat dan test DAO tersisa |
-| Auth (E3) | Selesai, PR #8 sampai #12 |
-| Modul warna (E5) | Sebagian, palet 14 warna selesai, K-Means dan test tersisa |
-| Model 3 (E6) | Sebagian; MLP data sintetis, metrik menunggu review |
-| Integrasi (E7) | Sebagian, PR #13, #15, dan #19; latensi tersisa |
-| Fitur aplikasi (E8) | Sebagian; galeri, crop, outfit, Home, Detail selesai; Admin dan CRUD lengkap tersisa |
-| QA (E9) | 80 test otomatis lulus; QA plan 34 kasus; uji lapangan belum |
-| Dokumentasi (E10) | Logbook minggu 1 sampai 7, laporan Milestone 1, dokumen ML per anggota |
+| Minggu akademik | Penomoran 1–16 sesuai kalender perkuliahan |
+| Minggu proyek | Penomoran lama 1–10 yang dipakai logbook dan timeline sebelumnya |
+| Konversi | Minggu proyek 1 = minggu akademik 6 |
 
-Jalur ML sudah tuntas sampai pelatihan dan evaluasi. Sisa pekerjaan ada pada
-ekspor model sendiri, metrik Model 3, dan penyelesaian fitur.
+Timeline lama hanya memuat 10 minggu karena memakai minggu proyek 1–10. Itu
+setara dengan minggu akademik 6–15. Minggu akademik 1–5 dan 16 tidak masuk
+timeline lama.
 
----
+## 2. Status per 14 Desember 2026
 
-## 2. Jadwal per minggu
+| Area | Kondisi |
+|---|---|
+| Fondasi aplikasi | Selesai |
+| Autentikasi | Login Google, sesi, logout, hapus akun |
+| Penyimpanan | SQLite per akun, lemari, outfit, riwayat, preferensi |
+| Model 1 | Model 8 kelas TFLite berjalan di aplikasi |
+| Warna | CIELAB LCh, 16 keluarga warna, mapping ke 14 warna tabel ML |
+| Model 3 | Aturan harmoni dan lookup `ml_pair_score`; MLP belum di runtime |
+| Integrasi | TFLite, kamera, crop, rekomendasi, dan fallback berjalan |
+| QA | `flutter analyze` bersih; 215 test lulus; manual test belum lengkap |
+| Dokumentasi | Logbook, laporan, bukti, dan rekap tersedia |
 
-| Minggu | Tanggal | Fokus | Tugas utama | Milestone | Status |
-|---|---|---|---|---|---|
-| 1 | 28 Sep – 4 Okt | Fondasi | E1 fondasi aplikasi, alur rute, state Riverpod, logbook | CP-1 Proposal (2 Okt) | Selesai |
-| 2 | 5 – 11 Okt | Kamera dan aturan warna | E1 lanjutan (kamera), E6.4 aturan harmoni (PR #2) | — | Selesai |
-| 3 | 12 – 18 Okt | Pipeline ML dan kualitas UI | PR #3 pipeline Model 1, perbaikan layout responsif, keputusan lisensi dataset | — | Selesai |
-| 4 | 19 – 25 Okt | Laporan Milestone 1 | Penyusunan laporan Milestone 1, logbook minggu 1–8 | CP-2 Milestone 1 (24 Okt) | Selesai (laporan), jalur ML tertinggal |
-| 5 | 26 Okt – 1 Nov | Dataset, latihan model, autentikasi | Dataset 33.667 gambar (PR #6); baseline 89,37 persen; YOLOv11n-cls 94,34 persen (PR #7); autentikasi Firebase (PR #8–#12) | — | Selesai |
-| 6 | 2 - 8 Nov | Integrasi dan penyelesaian | SQLite dan TFLite (PR #13); auth, fallback aturan, palet warna, tab Detail, galeri dan crop, simpan outfit, QA plan | - | Selesai, sebagian tugas minggu 7 sudah ditarik |
-| 7 | 9 - 15 Nov | Penyempurnaan fitur dan penutupan PR | Review dan perbaikan PR #22, #23, #26, #30, #31, #32; E4.6 ekspor model; uji perangkat; E5.2, E5.4, E7.6; E2.4, E2.6, E8.3, E10.2 | - | Berjalan |
-| 8 | 16 – 22 Nov | Uji fungsional dan laporan | E9.2–E9.5, E10.3, draf laporan | CP-3 Milestone 2 (27 Nov) | Rencana |
-| 9 | 23 – 29 Nov | QA lanjutan | E9.6, E9.7, E10.4 | — | Rencana |
-| 10 | 30 Nov – 6 Des | Freeze dan demo | E10.5, build rilis, demo | CP-4 Final (4 Des) | Rencana |
+## 3. Jadwal 16 minggu
 
-Catatan: CP-3 Milestone 2 tetap **27 Nov**. Model 1 sudah tersedia dari blok ML
-2–4 November sehingga integrasi bisa mulai lebih awal. CP-4 tetap 4 Desember.
+| Minggu akademik | Tanggal | Minggu proyek | Fokus | Commit dev | Status |
+|---:|---|---:|---|---:|---|
+| 1 | 24–30 Agustus 2026 | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 2 | 31 Agustus–6 September 2026 | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 3 | 7–13 September 2026 | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 4 | 14–20 September 2026 | - | Commit pertama, kamera, router, Riverpod | 2 | Selesai |
+| 5 | 21–27 September 2026 | - | Fondasi aplikasi, task breakdown, README branch | 3 | Selesai |
+| 6 | 28 September–4 Oktober 2026 | 1 | Tidak ada commit baru; fondasi sudah dikerjakan minggu 4–5 | 0 | Selesai |
+| 7 | 5–11 Oktober 2026 | 2 | Harmoni warna dan pengujian awal | 11 | Selesai |
+| 8 | 12–18 Oktober 2026 | 3 | Pipeline Model 1, kualitas UI, lisensi dataset | 13 | Selesai |
+| 9 | 19–25 Oktober 2026 | 4 | Laporan Milestone 1 | 0 | Laporan selesai |
+| 10 | 26 Oktober–1 November 2026 | 5 | Dataset, latihan model, autentikasi | 31 | Selesai |
+| 11 | 2–8 November 2026 | 6 | Integrasi SQLite, TFLite, fitur | 27 | Selesai sebagian |
+| 12 | 9–15 November 2026 | 7 | Penutupan PR, galeri, crop, outfit | 46 | Selesai sebagian |
+| 13 | 16–22 November 2026 | 8 | QA, fitur, publikasi status | 22 | Selesai sebagian |
+| 14 | 23–29 November 2026 | 9 | QA lanjutan dan persiapan laporan | 31 | Selesai sebagian |
+| 15 | 30 November–6 Desember 2026 | 10 | Freeze, build, demo | 6 | Tidak sesuai target |
+| 16 | 7–13 Desember 2026 | 11 | Perbaikan akhir, PR #73–#88, merge ke main | 41 | Selesai |
+| 17 | 14 Desember 2026 | - | Dokumen dan merge #89–#91 setelah jadwal 16 minggu | 6 | Di luar jadwal |
 
----
+Catatan:
 
-## 3. Jadwal per epic
+- Minggu 16 adalah minggu terakhir yang masuk jadwal akademik.
+- Commit 14 Desember berada di minggu 17 dan hanya berisi dokumen/merge akhir.
+- Jumlah commit diambil dari `origin/dev` per tanggal author.
 
-| Epic | Tugas tersisa | Target minggu | Penanggung sementara |
-|---|---|---|---|
-| E2 Penyimpanan | E2.4, E2.6 | 7 | Pras |
-| E3 Autentikasi | Selesai | - | - |
-| E4 Model 1 | E4.6 ekspor model sendiri | 7 | Bisma |
-| E5 Modul warna | E5.2, E5.4 | 7 | Izza (E5.4), belum ada PIC E5.2 |
-| E6 Model 3 | E6.5 metrik AUC dan precision@3 | 7 | Ahmad |
-| E7 Integrasi | E7.6 latensi | 7 | Abim |
-| E8 Fitur aplikasi | E8.1, E8.6, E8.7 | 7 | Izza (E8.1, E8.6), Abim (E8.7) |
-| E8 Fitur lanjutan | E8.3 | 7 | Pras |
-| E9 QA | E9.1-E9.7 | 7-9 | Bisma dan seluruh tim |
-| E10 Dokumentasi | E10.2-E10.5 | 7-10 | Pras (foto lapangan), Izza (laporan), Bisma (metode ML) |
+## 4. Milestone
 
-Penanggung sementara hanya berlaku untuk minggu berjalan dan boleh ditukar.
-Aturan tetap: maksimal 2 tugas aktif per orang.
-
-### 3.1 Satu jalur integrasi
-
-| Jalur | Branch | Isi |
+| Milestone | Tanggal | Kondisi |
 |---|---|---|
-| Semua pekerjaan | `dev` | Mobile, ML, skrip, dan artefak model |
+| CP-1 Proposal | 2 Oktober 2026 | Selesai |
+| CP-2 Milestone 1 | 24 Oktober 2026 | Selesai laporan; ML menyusul |
+| CP-3 Milestone 2 | 27 November 2026 | Integrasi dan QA masih berjalan |
+| CP-4 Final | 4 Desember 2026 | Pekerjaan berlanjut sampai 13 Desember |
 
-Seluruh branch tugas dibuat dari `dev` dan PR diarahkan ke `dev`. `dev-ml` sudah
-digabung ke `dev` dan dihapus pada 2 November 2026, sehingga tidak ada lagi
-jalur terpisah. `main` hanya menerima penggabungan `dev` pada akhir milestone.
+## 5. Perubahan besar dataset
 
----
-
-## 4. Urutan ketergantungan yang menentukan tanggal
-
-```
-E4.1 dataset ─► E4.2 split ─► E4.4 latih ─► E4.5 evaluasi
-                                    └────► E4.6 ekspor TFLite ─┐
-E4.2 ─► E6.1 pasangan ─► E6.2 fitur ─► E6.3 MLP ─► E6.5 eval   │
-                                            └────► E6.6 ekspor ─┤
-                                                                ▼
-                                              E7.1 loader ─► E7.2 inferensi
-                                                    └──────► E7.4 skor Model 3
-                                                                  └► E8.3 ranking
-                                                                        └► E8.5 detail
-E5.1 ─► E5.2 K-Means ─► E5.3 palet ─► E5.4 test        (paralel, mandiri)
-E2.1 ─► E2.2 ─► E8.1 ; E2.4 ─► E8.2 ; E2.5 ─► E8.4
-E3.1 ─► E3.4 ─► E8.7 ─► E9.6
-```
-
-Jalur kritis: **E4.1 → E4.2 → E4.4 → E4.6 → E7.1 → E7.4 → E8.3 → E9.2 → E10.4**.
-
----
-
-## 5. Milestone
-
-| Milestone | Tanggal | Isi | Kondisi |
-|---|---|---|---|
-| CP-1 Proposal | 2 Okt 2026 | Proposal proyek | Selesai |
-| CP-2 Milestone 1 | 24 Okt 2026 | Laporan kemajuan, desain, rencana ML | Selesai (laporan); pelatihan model menyusul |
-| CP-3 Milestone 2 | 27 Nov 2026 | Model terintegrasi, fitur inti, uji fungsional | Rencana, berisiko |
-| CP-4 Final | 4 Des 2026 | Aplikasi rilis, laporan akhir, demo | Rencana |
-
----
-
-## 6. Risiko dan mitigasi
-
-| Risiko | Dampak | Mitigasi |
+| Tahap | Dataset/kelas | Hasil |
 |---|---|---|
-| ML dan mobile dipisah sampai 1 November | Integrasi bergeser | Mobile selesai 1 Nov, ML selesai 2 Nov, integrasi jalan minggu 6 |
-| Ekspor TFLite model sendiri gagal di Windows | Artefak resmi belum ada | Ekspor lewat Colab atau Linux; sementara memakai aset PR #13 |
-| Akurasi model di bawah 80 persen | Target laporan tidak tercapai | Siapkan baseline MobileNetV2 dan fine-tune; catat hasil apa adanya |
-| Integrasi TFLite mepet | E7 dan E8.3 tidak selesai | Mulai E7.1 segera setelah artefak pertama ada, jangan menunggu model sempurna |
-| Beban QA menumpuk di akhir | Bug tidak tertangani | E9.1 disusun minggu 5, uji fungsional bertahap sejak minggu 9 |
-| Firebase belum dikonfigurasi | E3.1 dan E8.7 tertahan | Buat proyek Firebase dan `google-services.json` minggu 5 (jangan di-commit) |
+| Awal | 3 dataset, 9 kelas | 33.667 gambar; test 5.051; akurasi 94,34 persen |
+| Percobaan | 10 kelas dengan `other` | PR #32 closed; TFLite hanya benar 3/270 |
+| Arahan dosen | Satu dataset untuk jenis, warna dipisah | Dataset dan kelas harus diputuskan ulang |
+| Akhir | Fashion Product Images, 8 kelas | 44.419 valid; 41.488 mapped; 18.081 balanced; test 2.713; akurasi 87,43 persen |
+| Warna | 16 keluarga internal ke 14 warna tabel ML | PR #75, #76, #87, #89 |
 
----
+Dampak:
 
-## 7. Aturan pelaksanaan
+- Angka 94,34 persen tidak berlaku untuk model 8 kelas.
+- Angka yang berlaku adalah 87,43 persen pada test katalog.
+- Field test 8 kelas belum ada.
 
-1. Satu tugas = satu branch = satu PR; branch dari `dev`, PR ke `dev`. `main`
-   hanya menerima penggabungan `dev` pada akhir milestone.
-2. Maksimal 2 tugas aktif per orang.
-3. Tugas yang tertahan prasyarat tidak diambil; pindah ke tugas independen.
-4. Setiap Jumat: perbarui status di papan Notion dan logbook.
-5. Setiap Minggu: rekap mingguan dan perbarui dokumen ini bila ada pergeseran.
-6. Scope freeze pada 30 November: setelah itu hanya perbaikan bug, pengujian, dan
-   laporan.
+## 6. Perubahan sistem kerja
 
----
+Ada tiga model pembagian yang pernah dipakai:
 
-## 8. Prioritas eksekusi minggu 6
+1. **Jobdesk per anggota** dengan estimasi jam.
+2. **Kolam tugas terbuka** tanpa pemilik tetap.
+3. **PIC mingguan** dengan target dan beban per minggu.
 
-| Prioritas | Tugas | Alasan | Perkiraan |
-|---|---|---|---|
-| P0 | E2.4, E2.6 | Melengkapi penyimpanan dan menjaga lapisan data | 2–3 Nov |
-| P0 | E7.5, rapikan UI auth | Aplikasi tetap berguna saat model gagal dan tidak menyesatkan pengguna | 4 Nov |
-| P0 | E9.1 | Harus ada sebelum pengujian formal | 3 Nov |
-| P1 | E4.6 ekspor TFLite | Artefak resmi untuk integrasi | 4–6 Nov |
-| P1 | E6.5 metrik Model 3 | Bahan laporan ML | 6 Nov |
-| P1 | E5.3, E5.4 | Melengkapi modul warna | 4–5 Nov |
-| P1 | E8.6, E8.1, E8.7 | Menuntaskan fitur aplikasi | 2–5 Nov |
-| P2 | Label 9 kelas, E7.6 latensi | Akurasi label dan performa | 3–5 Nov |
-| P2 | Dokumentasi metode ML | Bukti laporan | 7 Nov |
-| P3 | E8.3, E8.5, E9.2 ke atas, E10.2 ke atas | Menyusul setelah fitur stabil | Minggu 7–9 |
+Konsekuensinya:
 
-CP-3 Milestone 2 tetap **27 November** dan scope freeze 30 November.
+- kepemilikan tugas tidak konsisten;
+- beberapa tugas tidak punya PIC;
+- ada tugas yang ditutup tanpa pengganti;
+- dokumen dan PR tidak selalu sinkron.
+
+## 7. Jadwal per epic
+
+| Epic | Status per 14 Desember |
+|---|---|
+| E1 Fondasi | Selesai |
+| E2 Penyimpanan | Selesai untuk lemari, outfit, riwayat, preferensi |
+| E3 Autentikasi | Selesai |
+| E4 Model 1 | Model 8 kelas selesai dan terpasang |
+| E5 Warna | LCh jalan; K-Means Dart belum |
+| E6 Model 3 | Aturan dan lookup jalan; MLP belum runtime |
+| E7 Integrasi | Selesai; latensi formal belum diukur |
+| E8 Fitur | Sebagian; Admin Panel dihapus |
+| E9 QA | Otomatis lulus; manual dan field test belum lengkap |
+| E10 Dokumentasi | Berjalan; beberapa dokumen masih perlu diselaraskan |
+
+## 8. Risiko yang masih terbuka
+
+| Risiko | Mitigasi |
+|---|---|
+| Field test belum ada | Kumpulkan foto lapangan per kelas |
+| Model 8 kelas masih katalog | Jangan klaim akurasi lapangan |
+| Firebase belum teruji penuh | Uji Console, rules, offline |
+| K-Means Dart belum | Implementasikan atau nyatakan ditunda |
+| Segmenter belum | Jangan klaim integrasi |
+| MLP belum mobile | Pertahankan lookup tabel |
+| Dokumen minggu lama | Gunakan dokumen ini sebagai acuan penomoran |
+
+## 9. Aturan penomoran
+
+1. Semua jadwal baru memakai **minggu akademik 1–16**.
+2. Jika perlu menyebut dokumen lama, tulis dua-duanya:
+   `Minggu 6 akademik (minggu 1 proyek)`.
+3. Jangan menulis “minggu 1” tanpa keterangan akademik/proyek.
+4. File baru tidak boleh memakai nama `minggu-5` untuk periode 27 Oktober–1 November.
+   Periode itu adalah minggu akademik 10.

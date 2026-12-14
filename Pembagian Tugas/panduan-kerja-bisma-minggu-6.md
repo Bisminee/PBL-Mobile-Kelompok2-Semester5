@@ -1,5 +1,7 @@
 # Panduan Kerja Bisma — Minggu 6
 
+> Catatan penomoran: nama file ini memakai minggu proyek 6. Periode 2-8 November 2026 adalah minggu akademik 11.
+
 Tim Sera-Z · Kelas TI-3D · Semester 5
 Periode: **2 – 8 November 2026**
 Total beban: **7,5 ho** (3,0 mobile, 2,0 ML, 2,5 QA)

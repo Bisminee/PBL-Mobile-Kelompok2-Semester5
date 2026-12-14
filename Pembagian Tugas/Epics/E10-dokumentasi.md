@@ -21,7 +21,7 @@
 - Setiap fitur selesai → tulis dokumentasinya di folder dokumentasi fitur.
 
 ## 3. Target yang harus dicapai
-- **Logbook lengkap** dari Minggu 1 sampai Minggu 10.
+- **Logbook lengkap** dari minggu akademik 1 sampai 16.
 - **150 foto lapangan** siap dipakai untuk pengujian ketahanan model.
 - Data kuesioner **tertabulasi** dan siap dimasukkan ke laporan.
 - **Laporan akhir lengkap** dikumpulkan sesuai jadwal.
@@ -30,7 +30,7 @@
 
 ## 4. Ketergantungan
 - **E4.1** (untuk konteks dataset), **E9** (hasil pengujian), **E8** (fitur).
-- Sebagian dapat dimulai sejak Minggu 1 (logbook, foto lapangan).
+- Sebagian dapat dimulai sejak minggu akademik 1 (logbook, foto lapangan).
 
 ## 5. Referensi
 - Format proposal: `proposal/Format-Proposal-PBL-TI-Sem5.pdf`
