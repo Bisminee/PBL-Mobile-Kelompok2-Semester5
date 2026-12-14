@@ -61,24 +61,25 @@ Penomoran yang benar adalah **16 minggu akademik**. Timeline lama hanya
 menampilkan 10 minggu karena memakai penomoran minggu proyek 1-10, yang setara
 dengan minggu akademik 6-15.
 
-| Minggu akademik | Tanggal | Minggu proyek | Fokus rencana | Status realisasi |
-|---:|---|---:|---|---|
-| 1 | 24 - 30 Agustus | - | Belum ada pekerjaan proyek | Pra-proyek |
-| 2 | 31 Agustus - 6 September | - | Belum ada pekerjaan proyek | Pra-proyek |
-| 3 | 7 - 13 September | - | Belum ada pekerjaan proyek | Pra-proyek |
-| 4 | 14 - 20 September | - | Belum ada pekerjaan proyek | Pra-proyek |
-| 5 | 21 - 27 September | - | Belum ada pekerjaan proyek | Pra-proyek |
-| 6 | 28 September - 4 Oktober | 1 | Fondasi aplikasi, navigasi, state, kamera | Selesai |
-| 7 | 5 - 11 Oktober | 2 | Aturan harmoni warna | Selesai |
-| 8 | 12 - 18 Oktober | 3 | Pipeline Model 1, kualitas UI, lisensi dataset | Selesai, PR sempat tertahan |
-| 9 | 19 - 25 Oktober | 4 | Laporan Milestone 1 | Laporan selesai, tidak ada commit kode |
-| 10 | 26 Oktober - 1 November | 5 | Dataset, latihan model, auth | Selesai, ekspor TFLite gagal |
-| 11 | 2 - 8 November | 6 | Integrasi SQLite dan TFLite | Selesai sebagian |
-| 12 | 9 - 15 November | 7 | Penutupan PR, fitur, QA awal | Selesai sebagian |
-| 13 | 16 - 22 November | 8 | QA fungsional, laporan Milestone 2 | Rencana, realisasi berlanjut |
-| 14 | 23 - 29 November | 9 | QA lanjutan | Logbook kosong |
-| 15 | 30 November - 6 Desember | 10 | Freeze, build, demo | Pekerjaan masih berjalan setelah tanggal ini |
-| 16 | 7 - 13 Desember | 11 | Penutupan, PR akhir, merge dev ke main | Selesai |
+| Minggu akademik | Tanggal | Minggu proyek | Fokus rencana | Commit dev | Status realisasi |
+|---:|---|---:|---|---:|---|
+| 1 | 24 - 30 Agustus | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 2 | 31 Agustus - 6 September | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 3 | 7 - 13 September | - | Belum ada commit proyek | 0 | Tidak ada pekerjaan |
+| 4 | 14 - 20 September | - | Commit pertama, kamera, router, Riverpod | 2 | Selesai |
+| 5 | 21 - 27 September | - | Fondasi aplikasi, task breakdown, README branch | 3 | Selesai |
+| 6 | 28 September - 4 Oktober | 1 | Tidak ada commit baru; fondasi sudah dikerjakan minggu 4-5 | 0 | Selesai |
+| 7 | 5 - 11 Oktober | 2 | Aturan harmoni warna | 11 | Selesai |
+| 8 | 12 - 18 Oktober | 3 | Pipeline Model 1, kualitas UI, lisensi dataset | 13 | Selesai, PR sempat tertahan |
+| 9 | 19 - 25 Oktober | 4 | Laporan Milestone 1 | 0 | Laporan selesai |
+| 10 | 26 Oktober - 1 November | 5 | Dataset, latihan model, auth | 31 | Selesai, ekspor TFLite gagal |
+| 11 | 2 - 8 November | 6 | Integrasi SQLite dan TFLite | 27 | Selesai sebagian |
+| 12 | 9 - 15 November | 7 | Penutupan PR, fitur, QA awal | 46 | Selesai sebagian |
+| 13 | 16 - 22 November | 8 | QA fungsional, laporan Milestone 2 | 22 | Rencana, realisasi berlanjut |
+| 14 | 23 - 29 November | 9 | QA lanjutan | 31 | Logbook kosong |
+| 15 | 30 November - 6 Desember | 10 | Freeze, build, demo | 6 | Tidak sesuai target |
+| 16 | 7 - 13 Desember | 11 | Penutupan, PR akhir, merge dev ke main | 41 | Selesai |
+| 17 | 14 Desember | - | Dokumen dan merge #89-#91 setelah jadwal | 6 | Di luar jadwal |
 
 Sumber kebingungan:
 
