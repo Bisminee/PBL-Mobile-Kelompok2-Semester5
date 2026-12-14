@@ -55,20 +55,40 @@ kepemilikan permanen.
 | Faatihurrizki Prasojo | SQLite/TFLite, riwayat, ranking, DAO test, koreksi warna, model YOLO 8 kelas | Data dan integrasi |
 | Izza Dhafira Fanani | Unit test, dokumentasi ML, CRUD lemari, thumbnail, Admin, warna LCh | Test dan dokumentasi |
 
-### 2.2 Jadwal resmi 10 minggu
+### 2.2 Matriks 16 minggu akademik
 
-| Minggu | Tanggal | Fokus rencana | Status realisasi |
-|---:|---|---|---|
-| 1 | 28 Sep - 4 Okt | Fondasi aplikasi, navigasi, state, kamera | Selesai |
-| 2 | 5 - 11 Okt | Aturan harmoni warna | Selesai |
-| 3 | 12 - 18 Okt | Pipeline Model 1, kualitas UI, lisensi dataset | Selesai, PR sempat tertahan |
-| 4 | 19 - 25 Okt | Laporan Milestone 1 | Laporan selesai, tidak ada commit kode |
-| 5 | 26 Okt - 1 Nov | Dataset, latihan model, auth | Selesai, ekspor TFLite gagal |
-| 6 | 2 - 8 Nov | Integrasi SQLite dan TFLite | Selesai sebagian |
-| 7 | 9 - 15 Nov | Penutupan PR, fitur, QA awal | Selesai sebagian |
-| 8 | 16 - 22 Nov | QA fungsional, laporan Milestone 2 | Rencana, realisasi berlanjut |
-| 9 | 23 - 29 Nov | QA lanjutan | Logbook kosong |
-| 10 | 30 Nov - 6 Des | Freeze, build, demo | Pekerjaan masih berjalan setelah tanggal ini |
+Penomoran yang benar adalah **16 minggu akademik**. Timeline lama hanya
+menampilkan 10 minggu karena memakai penomoran minggu proyek 1-10, yang setara
+dengan minggu akademik 6-15.
+
+| Minggu akademik | Tanggal | Minggu proyek | Fokus rencana | Status realisasi |
+|---:|---|---:|---|---|
+| 1 | 24 - 30 Agustus | - | Belum ada pekerjaan proyek | Pra-proyek |
+| 2 | 31 Agustus - 6 September | - | Belum ada pekerjaan proyek | Pra-proyek |
+| 3 | 7 - 13 September | - | Belum ada pekerjaan proyek | Pra-proyek |
+| 4 | 14 - 20 September | - | Belum ada pekerjaan proyek | Pra-proyek |
+| 5 | 21 - 27 September | - | Belum ada pekerjaan proyek | Pra-proyek |
+| 6 | 28 September - 4 Oktober | 1 | Fondasi aplikasi, navigasi, state, kamera | Selesai |
+| 7 | 5 - 11 Oktober | 2 | Aturan harmoni warna | Selesai |
+| 8 | 12 - 18 Oktober | 3 | Pipeline Model 1, kualitas UI, lisensi dataset | Selesai, PR sempat tertahan |
+| 9 | 19 - 25 Oktober | 4 | Laporan Milestone 1 | Laporan selesai, tidak ada commit kode |
+| 10 | 26 Oktober - 1 November | 5 | Dataset, latihan model, auth | Selesai, ekspor TFLite gagal |
+| 11 | 2 - 8 November | 6 | Integrasi SQLite dan TFLite | Selesai sebagian |
+| 12 | 9 - 15 November | 7 | Penutupan PR, fitur, QA awal | Selesai sebagian |
+| 13 | 16 - 22 November | 8 | QA fungsional, laporan Milestone 2 | Rencana, realisasi berlanjut |
+| 14 | 23 - 29 November | 9 | QA lanjutan | Logbook kosong |
+| 15 | 30 November - 6 Desember | 10 | Freeze, build, demo | Pekerjaan masih berjalan setelah tanggal ini |
+| 16 | 7 - 13 Desember | 11 | Penutupan, PR akhir, merge dev ke main | Selesai |
+
+Sumber kebingungan:
+
+- `timeline.md` menyebut 10 minggu karena memakai minggu proyek 1-10.
+- `pembagian-tugas-minggu-5.md` juga memakai minggu proyek, sehingga periodenya
+  27 Oktober - 1 November (minggu akademik 10).
+- `jobdesk-per-anggota.md` berjudul minggu 11 dan `pembagian-tugas-minggu-13.md`
+  memakai minggu akademik.
+- Akibatnya minggu akademik 1-5 dan minggu 16 tidak masuk timeline lama.
+- `logbook` mencatat sendiri bahwa minggu 6 proyek = minggu 11 akademik.
 
 Milestone:
 
