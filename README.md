@@ -14,6 +14,7 @@ Kelas TI-3D Semester 5, Tahun Akademik 2026/2027.
 
 [![Download APK](https://img.shields.io/badge/Download-APK-green?logo=android)](https://github.com/Bisminee/PBL-Mobile-Kelompok2-Semester5/releases/latest/download/sera-z.apk)
 
+APK rilis terbaru adalah build **release non-debug** (86,6 MB) untuk Android.
 Atau lihat semua versi di halaman [Releases](https://github.com/Bisminee/PBL-Mobile-Kelompok2-Semester5/releases).
 
 ### Cara pasang
@@ -90,30 +91,34 @@ Home -> Profil
 
 | Komponen | Model | Hasil |
 |---|---|---|
-| Model 1 | YOLOv11n-cls, 9 kelas | Akurasi test 94,34 persen, macro F1 89,48 persen |
+| Model 1 | YOLOv11n-cls, 8 kelas (aset aplikasi) | Akurasi test katalog 87,43 persen, macro F1 79,65 persen, top-3 98,12 persen pada 2.713 foto katalog; ambang terima aplikasi 70 persen |
+| Riwayat Model 1 | YOLOv11n-cls, 9 kelas | Akurasi test 94,34 persen, macro F1 89,48 persen; bukan model yang terpasang di aplikasi |
 | Baseline | MobileNetV2 | Akurasi validasi 89,37 persen, macro F1 79,27 persen |
-| Modul 2 | HSV dan 16 keluarga warna | Berjalan di aplikasi; K-Means Dart belum |
-| Model 3 | MLP dan aturan harmoni | Data latih masih sintetis, metrik AUC menyusul |
+| Modul 2 | CIELAB LCh dan 16 keluarga warna | Validasi 71,1 persen pada 45 foto; K-Means Dart dan segmentasi belum |
+| Model 3 | MLP Polyvore dan aturan harmoni | AUC 0,5701 pada data Polyvore dan belum dipakai di runtime; aplikasi memakai tabel skor pasangan serta aturan harmoni |
 
 Dataset Model 1 memakai tiga sumber berlisensi bebas: Clothing Dataset Full
 (CC0), Fashion Product Images Small (MIT), dan Clothes Dataset Carousell (MIT).
-Total 33.667 gambar setelah deduplikasi, dibagi 70/15/15.
+Total 33.667 gambar setelah deduplikasi, dibagi 70/15/15. Metrik 87,43 persen
+adalah akurasi pada test set katalog, bukan uji lapangan.
 
 Rincian lengkap ada di `ml/README.md` dan `ml/reports/model1-card.md`.
 
 ## 6. Status proyek
 
-Diperbarui: 23 November 2026.
+Diperbarui: 25 Desember 2026.
 
 | Area | Status |
 |---|---|
 | Fondasi aplikasi dan UI | Selesai |
-| Autentikasi Firebase | Selesai |
-| Model 1 dan evaluasi | Selesai, ekspor model sendiri masih tertunda |
-| Penyimpanan SQLite | Selesai untuk lemari, outfit, riwayat, dan migrasi versi 4 |
+| Autentikasi Firebase | Selesai di kode; verifikasi Console belum terdokumentasi |
+| Model 1 dan evaluasi | Model 8 kelas terpasang di aset TFLite; akurasi katalog 87,43 persen |
+| Penyimpanan SQLite | Selesai untuk lemari, outfit, riwayat, dan migrasi versi 7 |
 | Integrasi TFLite | Berjalan di Android; web belum didukung |
 | Fitur aplikasi | Kamera, crop, edit atribut, rekomendasi per piece, dan outfit tersimpan |
-| QA dan dokumentasi | 170 test, analyze bersih, APK diuji di perangkat |
+| QA dan dokumentasi | `flutter analyze` bersih, 215 test lulus, uji black-box 12 Desember 2026 pada build lama (30 dari 41 kasus lulus) |
+| APK | Build release non-debug 86,6 MB tersedia di halaman Releases |
+| Media promosi | Dua video promo 30 detik dan poster Sera-Z |
 
 Status terperinci ada di `ai-context/status-proyek.md` dan
 `Pembagian Tugas/pembagian-tugas.md`.
