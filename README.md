@@ -118,7 +118,7 @@ Diperbarui: 25 Desember 2026.
 | Fitur aplikasi | Kamera, crop, edit atribut, rekomendasi per piece, dan outfit tersimpan |
 | QA dan dokumentasi | `flutter analyze` bersih, 215 test lulus, uji black-box 12 Desember 2026 pada build lama (30 dari 41 kasus lulus) |
 | APK | Build release non-debug 86,6 MB tersedia di halaman Releases |
-| Media promosi | Dua video promo 30 detik dan poster Sera-Z |
+| Media promosi | Video promo Stick Figure 30 detik dan poster Sera-Z |
 
 Status terperinci ada di `ai-context/status-proyek.md` dan
 `Pembagian Tugas/pembagian-tugas.md`.
